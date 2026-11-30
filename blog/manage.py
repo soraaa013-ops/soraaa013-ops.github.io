@@ -10,6 +10,7 @@ import tempfile
 from urllib.parse import urlsplit
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / ".github/scripts"))
+from cubism_runtime import cubism_core
 from blog import SOURCE, build_blog, compile_blog
 
 
@@ -31,14 +32,14 @@ def new_draft(args):
 
 def preview(args):
     # Serve each HTML request from a fresh render; media and CSS use that render.
-    from shutil import copytree, rmtree
+    from shutil import rmtree
     with tempfile.TemporaryDirectory() as staging:
         root = Path(staging)
-        copytree(Path(__file__).resolve().parents[1] / "sora/live", root / "sora/live")
         def render():
             with tempfile.TemporaryDirectory(dir=root) as temp:
                 built = Path(temp) / "blog"
                 build_blog(built, **compile_blog(include_drafts=args.drafts))
+                (built / "sora-corner/cubism-core.min.js").write_bytes(cubism_core())
                 current = root / "blog"
                 if current.exists():
                     rmtree(current)

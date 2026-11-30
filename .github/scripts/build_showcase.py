@@ -6,6 +6,7 @@ import shutil
 import sys
 from pathlib import Path
 
+from cubism_runtime import cubism_core
 from blog import SOURCE, SNAPSHOT, build_blog, compile_blog
 
 # Some local shells use an isolated Python while the system Python has Markdown.
@@ -43,3 +44,4 @@ for folder in ("assets", "sora/live", "practice"):
 # Local builds use the editable originals. Pages uses the published HTML snapshot.
 snapshot = compile_blog() if SOURCE.is_dir() else json.loads(SNAPSHOT.read_text())
 build_blog(output / "blog", **snapshot)
+(output / "blog/sora-corner/cubism-core.min.js").write_bytes(cubism_core())

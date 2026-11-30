@@ -1,0 +1,11 @@
+{
+	"Version": 3,
+	"FileReferences": {
+		"Moc": "sora.moc3",
+		"Textures": [
+			"sora.2048/texture_00.png"
+		],
+		"DisplayInfo": "sora.cdi3.json"
+	},
+	"Groups": []
+}

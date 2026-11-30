@@ -1,0 +1,52 @@
+{
+	"Version": 3,
+	"Parameters": [
+		{
+			"Id": "Sleeve",
+			"GroupId": "",
+			"Name": "Sleeve"
+		},
+		{
+			"Id": "Breath",
+			"GroupId": "",
+			"Name": "Breath"
+		},
+		{
+			"Id": "Tilt",
+			"GroupId": "",
+			"Name": "Tilt"
+		},
+		{
+			"Id": "Blink",
+			"GroupId": "",
+			"Name": "Blink"
+		},
+		{
+			"Id": "Ponytail",
+			"GroupId": "",
+			"Name": "Ponytail"
+		},
+		{
+			"Id": "Gaze",
+			"GroupId": "",
+			"Name": "Gaze"
+		}
+	],
+	"ParameterGroups": [],
+	"Parts": [
+		{
+			"Id": "PartSora",
+			"Name": "Sora"
+		}
+	],
+	"Drawables": [
+		{
+			"Id": "Sleeves",
+			"Name": "Sleeves"
+		},
+		{
+			"Id": "Face",
+			"Name": "Face"
+		}
+	]
+}

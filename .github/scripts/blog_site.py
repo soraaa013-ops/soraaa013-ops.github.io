@@ -6,7 +6,7 @@ from email.utils import format_datetime
 from html import escape
 from html.parser import HTMLParser
 from pathlib import Path
-from shutil import copyfile
+from shutil import copyfile, copytree
 from urllib.parse import quote
 import xml.etree.ElementTree as ET
 
@@ -152,6 +152,8 @@ def build_blog(output, articles, media):
     for asset in ("blog.css", "blog.js", "particles.js"):
         copyfile(ASSETS / asset, output / asset)
 
+    copytree(ASSETS / "sora-corner", output / "sora-corner")
+
     def write(path, title, section, body, **kwargs):
         target = output / unquote(path)
         if not path or path.endswith("/"):
@@ -169,11 +171,19 @@ def build_blog(output, articles, media):
     search = ('<form class="search" role="search" hidden><label for="query">搜索</label>'
               '<input id="query" name="q" type="search" placeholder="标题、项目、标签或正文" autocomplete="off">'
               '<kbd>/</kbd></form><p class="result" role="status" hidden></p>')
-    masthead = ('<div class="index-heading">' + heading("项目手记", len(items)) +
-                '<iframe class="sora-portrait" src="/sora/live/index.html" '
-                'title="Sora 的互动立绘"></iframe></div>')
+    masthead = '<div class="index-heading">' + heading("项目手记", len(items)) + '</div>'
+    companion = """<aside class="sora-corner" aria-label="Sora 看板娘" hidden>
+    <p class="sora-line" role="status" hidden></p>
+    <button class="sora-stage" type="button" aria-label="和 Sora 互动，可以点头发或袖口">
+      <img src="/blog/sora-corner/rest.webp" alt="" width="520" height="920">
+      <canvas aria-hidden="true"></canvas>
+    </button>
+    <div class="sora-tools"><button class="sora-beat" type="button">打个拍子</button>
+    <button class="sora-hide" type="button">收起</button></div>
+    <button class="sora-show" type="button" hidden>叫 Sora</button></aside>
+    <script type="module" src="/blog/sora-corner/widget.js"></script>"""
     write("", "文章", "文章", masthead+search+entries(items, True)+
-          '<button type="button" class="load-more" hidden>显示更多文章</button>' )
+          '<button type="button" class="load-more" hidden>显示更多文章</button>'+companion)
     for kind, title, groups in (("projects", "项目", projects), ("tags", "标签", topics)):
         write(kind+"/", title, title, heading(title, len(groups))+collection(groups, kind))
         for name, members in groups.items():
