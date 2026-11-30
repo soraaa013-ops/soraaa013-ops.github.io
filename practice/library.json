@@ -1,8 +1,49 @@
 [
   {
+    "id": "constellation-review-mix-generaluser",
+    "title": "若能化作星座",
+    "version": "音频转录校谱稿 · GeneralUser GS · 原速合奏 · 原曲 2:45–3:09",
+    "speed": 1,
+    "duration": 24,
+    "file": "samples/score-review/generaluser/mix.mp3",
+    "midi": "samples/score-review/draft.mid"
+  },
+  {
+    "id": "constellation-review-slow-generaluser",
+    "title": "若能化作星座",
+    "version": "音频转录校谱稿 · GeneralUser GS · 慢速合奏 · 原曲 2:45–3:09",
+    "speed": 0.6,
+    "duration": 40,
+    "file": "samples/score-review/generaluser/slow.mp3"
+  },
+  {
+    "id": "constellation-review-drums-generaluser",
+    "title": "若能化作星座",
+    "version": "音频转录校谱稿 · GeneralUser GS · 鼓 · 原曲 2:45–3:09",
+    "speed": 1,
+    "duration": 24,
+    "file": "samples/score-review/generaluser/drums.mp3"
+  },
+  {
+    "id": "constellation-review-bass-generaluser",
+    "title": "若能化作星座",
+    "version": "音频转录校谱稿 · GeneralUser GS · 贝斯 · 原曲 2:45–3:09",
+    "speed": 1,
+    "duration": 24,
+    "file": "samples/score-review/generaluser/bass.mp3"
+  },
+  {
+    "id": "constellation-review-rhythm-generaluser",
+    "title": "若能化作星座",
+    "version": "音频转录校谱稿 · GeneralUser GS · 节奏吉他 · 原曲 2:45–3:09",
+    "speed": 1,
+    "duration": 24,
+    "file": "samples/score-review/generaluser/rhythm.mp3"
+  },
+  {
     "id": "constellation-review-mix",
     "title": "若能化作星座",
-    "version": "音频转录校谱稿 · 原速合奏 · 原曲 2:45–3:09",
+    "version": "音频转录校谱稿 · TimGM 旧版 · 原速合奏 · 原曲 2:45–3:09",
     "speed": 1,
     "duration": 24,
     "file": "samples/score-review/mix.mp3",
@@ -11,7 +52,7 @@
   {
     "id": "constellation-review-slow",
     "title": "若能化作星座",
-    "version": "音频转录校谱稿 · 慢速合奏 · 原曲 2:45–3:09",
+    "version": "音频转录校谱稿 · TimGM 旧版 · 慢速合奏 · 原曲 2:45–3:09",
     "speed": 0.6,
     "duration": 40,
     "file": "samples/score-review/slow.mp3"
@@ -19,7 +60,7 @@
   {
     "id": "constellation-review-drums",
     "title": "若能化作星座",
-    "version": "音频转录校谱稿 · 鼓 · 原曲 2:45–3:09",
+    "version": "音频转录校谱稿 · TimGM 旧版 · 鼓 · 原曲 2:45–3:09",
     "speed": 1,
     "duration": 24,
     "file": "samples/score-review/drums.mp3"
@@ -27,7 +68,7 @@
   {
     "id": "constellation-review-bass",
     "title": "若能化作星座",
-    "version": "音频转录校谱稿 · 贝斯 · 原曲 2:45–3:09",
+    "version": "音频转录校谱稿 · TimGM 旧版 · 贝斯 · 原曲 2:45–3:09",
     "speed": 1,
     "duration": 24,
     "file": "samples/score-review/bass.mp3"
@@ -35,7 +76,7 @@
   {
     "id": "constellation-review-rhythm",
     "title": "若能化作星座",
-    "version": "音频转录校谱稿 · 节奏吉他 · 原曲 2:45–3:09",
+    "version": "音频转录校谱稿 · TimGM 旧版 · 节奏吉他 · 原曲 2:45–3:09",
     "speed": 1,
     "duration": 24,
     "file": "samples/score-review/rhythm.mp3"
