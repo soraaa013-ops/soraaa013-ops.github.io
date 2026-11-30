@@ -1,9 +1,49 @@
-# Sora 右下角模型
+# Sora 看板娘的原画与验收
 
-原画按关节拆件。parts.png 提供脸和马尾；limbs.png 是新绘的单臂躯干、上臂袖、前臂袖和手掌；向镜头伸出的指尖取自 reach.png。guard.png 保留作手势参照。
+博客首页右下角使用 Cubism Core 5.1。七张原画共用 520 × 920 的画幅。护发带的顺序是 collar → lift → cheek → temple → guard，回点访客是 collar → offer → touch。姿势之间按拍切换，每张画内的眼神、呼吸、手指和发尾继续由网格驱动。无 WebGL 时沿用同一时钟和七张浏览器导出的 WebP。系统减少动态效果时直接显示相应姿势。许可见 [LICENSE.md](../../blog/sora-corner/LICENSE.md)。
 
-SoraModel.kt 把手臂分成肩、肘、腕三个连续关节。Lift 和 Extend 的二维参数网格记录 81 组关键形；手掌位置随前臂末端移动。靠近镜头时缩短投影臂长，只在手掌局部切换透视画稿。视线、眉眼、下巴、袖褶、发尾和呼吸分别绑定。编译使用 PSD2Live 3.8.4 的 lib/app JAR、Kotlin 2.4.10 和 JVM 17。运行 SoraModelKt，依次传入 parts.png 和 blog/sora-corner 输出目录。
+## 怎样审图
 
-motion.js 维护护发带、伸指和收手的分段曲线。中途切换动作时保留关节当前值和速度，指尖抵达接触姿态后显示涟漪。修改动作后用同一渲染器按每秒 24 帧导出 guard-motion.webp 和 reach-motion.webp，作为无 WebGL 时的降级动画。系统减少动态效果时使用对应静态姿势。
+1. **先锁定不动的部分。** 以 collar 对照脸型、侧马尾、缎带、裙长和放在裙前的手。只让这次动作需要的部位变化。把候选和相邻两张原画来回切换，看领口、肩宽和另一只手会不会跳动。
+2. **看动作经过哪里。** 顺着肩、肘、腕看袖褶的走向，把手指伸向镜头时要看前后遮挡。看一次原速，再逐帧看抬手、接触、收手和被打断的瞬间。原画可以保留作参考，进入模型的版本单独选择。reach.png 曾因另一只手滑动被退回，新画 touch.png 进入成片。
+3. **在博客里验收。** 查看三个样片，记录具体看到了什么。双手重影、关节翻折、静止部位跳动、手机裁切都退回对应的原画或绑定重做。一个动作可以有意按拍停顿；停顿前后的姿势仍须读得清楚。分拍和相邻帧检查可参见 [Cubism Editor 的 Frame Step 与 Onion Skin](https://docs.live2d.com/en/cubism-editor-manual/new-function4-0/)。
 
-浏览器使用官方 Live2D Cubism Core 5.1.0。许可见运行目录 LICENSE.md。
+| 样片 | 看什么 |
+| --- | --- |
+| [原画与分镜](review/poses.webp) | 七个中性关键姿势，以及从浏览器按时间取出的护发带、回点和打断帧 |
+| [原速回放](review/motion.webp) | 三个动作并排播放，每秒 24 帧 |
+| [实际网页](review/widget.webp) | 桌面浅色、手机深色、减少动态、无 WebGL，以及手机静态降级 |
+
+## 重建与采样
+
+在项目根目录执行。模型编译使用 PSD2Live 3.8.4、Kotlin 2.4.10、JVM 17。以下为 Bash 命令，PSD2LIVE_DIR 指向包含 lib/app 的安装目录。
+
+```bash
+jars=("$PSD2LIVE_DIR"/lib/app/*.jar)
+classpath=$(IFS=:; echo "${jars[*]}")
+build_dir=$(mktemp -d)
+kotlinc -jvm-target 17 -classpath "$classpath" authoring/sora-corner/SoraModel.kt -d "$build_dir/rig.jar"
+java -Djava.awt.headless=true -cp "$build_dir/rig.jar:$classpath" SoraModelKt authoring/sora-corner blog/sora-corner
+```
+
+采样使用 Python 3、Pillow、Node.js、Playwright 和 Chromium。在一个终端启动博客预览。在另一个终端执行 capture。Node 须能加载 playwright 包；使用已有 Chrome 时可用 CHROME_BIN 指定可执行文件。
+
+```bash
+python3 blog/manage.py preview --port 3000
+```
+
+```bash
+python3 authoring/sora-corner/review.py capture http://127.0.0.1:3000/blog/
+```
+
+采样会核对本地文件与预览资源，检查可见轮廓数量、三角形翻面和压缩、实际渲染与原画的轮廓和颜色差异、裙前手的位置，以及动作经过的姿势。通过后生成静态降级素材和样片。
+
+## 发布判定
+
+capture 只写采样结果。看片后更新 [decision.json](review/decision.json)，填写实际审查者、accept 或 rework，以及角色一致性、解剖、动作和页面表现四项观察。记录里的 inputs 和 evidence 来自本次 [capture.json](review/capture.json)。需要返工时在观察里指明动作、时刻和部位。修好后重新采样。
+
+```bash
+python3 authoring/sora-corner/review.py check
+```
+
+Pages 在打包前执行同一检查。原画、模型、动效、组件或样片改变后，旧判定失效。审查只覆盖博客看板娘。文章更新可沿用当前判定。

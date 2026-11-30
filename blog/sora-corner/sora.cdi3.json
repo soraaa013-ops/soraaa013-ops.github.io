@@ -2,24 +2,39 @@
 	"Version": 3,
 	"Parameters": [
 		{
-			"Id": "Lift",
+			"Id": "Drawing",
 			"GroupId": "",
-			"Name": "Lift"
+			"Name": "Drawing"
 		},
 		{
-			"Id": "Extend",
+			"Id": "Travel",
 			"GroupId": "",
-			"Name": "Extend"
+			"Name": "Travel"
 		},
 		{
-			"Id": "Blink",
+			"Id": "Breath",
 			"GroupId": "",
-			"Name": "Blink"
+			"Name": "Breath"
+		},
+		{
+			"Id": "Chin",
+			"GroupId": "",
+			"Name": "Chin"
+		},
+		{
+			"Id": "HairFollow",
+			"GroupId": "",
+			"Name": "HairFollow"
 		},
 		{
 			"Id": "Gaze",
 			"GroupId": "",
 			"Name": "Gaze"
+		},
+		{
+			"Id": "Blink",
+			"GroupId": "",
+			"Name": "Blink"
 		},
 		{
 			"Id": "Smile",
@@ -30,26 +45,6 @@
 			"Id": "Brows",
 			"GroupId": "",
 			"Name": "Brows"
-		},
-		{
-			"Id": "Breath",
-			"GroupId": "",
-			"Name": "Breath"
-		},
-		{
-			"Id": "HairFollow",
-			"GroupId": "",
-			"Name": "HairFollow"
-		},
-		{
-			"Id": "Chin",
-			"GroupId": "",
-			"Name": "Chin"
-		},
-		{
-			"Id": "Cuff",
-			"GroupId": "",
-			"Name": "Cuff"
 		},
 		{
 			"Id": "AimX",
@@ -71,28 +66,32 @@
 	],
 	"Drawables": [
 		{
-			"Id": "Body",
-			"Name": "Body"
+			"Id": "guard",
+			"Name": "guard"
 		},
 		{
-			"Id": "Face",
-			"Name": "Face"
+			"Id": "temple",
+			"Name": "temple"
 		},
 		{
-			"Id": "UpperArm",
-			"Name": "UpperArm"
+			"Id": "cheek",
+			"Name": "cheek"
 		},
 		{
-			"Id": "Forearm",
-			"Name": "Forearm"
+			"Id": "lift",
+			"Name": "lift"
 		},
 		{
-			"Id": "Hand",
-			"Name": "Hand"
+			"Id": "collar",
+			"Name": "collar"
 		},
 		{
-			"Id": "Point",
-			"Name": "Point"
+			"Id": "offer",
+			"Name": "offer"
+		},
+		{
+			"Id": "touch",
+			"Name": "touch"
 		}
 	]
 }

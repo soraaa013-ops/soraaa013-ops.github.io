@@ -1,4 +1,4 @@
-// Timings in seconds. Shoulder lift and forward extension address a shared joint grid.
+// Timings in seconds. The wrist accelerates into a gesture and settles at contact.
 export const duration = {guard:2.0, reach:1.46, smile:1.85, beat:1.65};
 const tracks = {
   guard:{
@@ -28,9 +28,9 @@ function sample(keys,t) {
 }
 
 export function motionPlayer() {
-  const state={AimX:0,AimY:0,Lift:0,Extend:0,Chin:0,Brows:0,HairFollow:0,Cuff:0,Smile:0,Blink:0,Gaze:0,Breath:0};
+  const state={AimX:0,AimY:0,Lift:0,Extend:0,Chin:0,Brows:0,HairFollow:0,Smile:0,Blink:0,Gaze:0,Breath:0};
   const velocity={...state};
-  const speed={AimX:31,AimY:29,Lift:32,Extend:48,Chin:24,Brows:32,HairFollow:10,Cuff:14,Smile:25,Blink:65,Gaze:28,Breath:18};
+  const speed={AimX:31,AimY:29,Lift:32,Extend:48,Chin:24,Brows:32,HairFollow:10,Smile:25,Blink:65,Gaze:28,Breath:18};
   let carry=0;
   return {
     start(){carry=state.Lift;},
@@ -44,10 +44,9 @@ export function motionPlayer() {
       goals.AimX=goals.Extend*Math.max(-1,Math.min(1,(contact.x-.50)*2.6));
       goals.AimY=goals.Extend*Math.max(-1,Math.min(1,(contact.y-.43)*2.8));
       if(name==='notice') goals.Blink=0;
-      if(name==='reach') goals.Lift=carry*Math.max(0,1-time/.92);
+      if(name==='reach') goals.Lift=carry*Math.max(0,1-time/.38);
       if(name==='beat') goals.Lift=.17*Math.sin(Math.PI*Math.min(1,age/duration.beat))**2*(1+Math.sin(age*2*Math.PI/.42));
-      // A sleeve compresses at the elbow; the ponytail settles after the chin stops.
-      goals.Cuff=Math.tanh(velocity.Lift*.36-velocity.Extend*.28);
+      // The ponytail settles after the chin stops.
       goals.HairFollow=goals.Chin*.74-Math.tanh(velocity.Chin*.26)*.42;
       if(still){
         Object.assign(state,goals);
@@ -62,7 +61,10 @@ export function motionPlayer() {
           velocity[key]=(velocity[key]-w*impulse*t)*decay;
         }
       }
-      return state;
+      // Select a single inked contour, then ease the cloth within that drawing.
+      const position=Math.max(0,Math.min(6,4-4*state.Lift*(1-state.Extend)+2*state.Extend));
+      const drawing=Math.round(position);
+      return {...state, Drawing:drawing, Travel:2*(position-drawing)};
     }
   };
 }

@@ -1,0 +1,37 @@
+{
+  "inputs": "5dd5f8460280355d3e488d97f2e754a00f5bcd871e9f33dd65cc8d2dba8fe2a9",
+  "evidence": "cd6989b1364e48ff95f81383523fec7d0ba0712837099663bb18262ab812917c",
+  "silhouetteIoU": {
+    "guard": 0.9974,
+    "temple": 0.9977,
+    "cheek": 0.9979,
+    "lift": 0.9981,
+    "collar": 0.9975,
+    "offer": 0.9975,
+    "touch": 0.9974
+  },
+  "geometry": {
+    "minimumAreaRatio": 0.2604691177439734,
+    "visited": {
+      "guard": [
+        0,
+        1,
+        2,
+        3,
+        4
+      ],
+      "reach": [
+        4,
+        5,
+        6
+      ],
+      "interrupt": [
+        2,
+        3,
+        4,
+        5,
+        6
+      ]
+    }
+  }
+}

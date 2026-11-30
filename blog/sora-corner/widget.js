@@ -31,11 +31,15 @@ function setAction(name) {
   started=performance.now();
   sync();
 }
-function updateFallback() {
-  const gesture=action==='guard' || action==='reach';
-  const key=gesture ? action+(still()?'':'-motion') : 'rest';
-  const url=new URL(key+'.webp',import.meta.url).href;
-  if (fallback.src!==url) fallback.src=url;
+const celNames = ['guard','temple','cheek','lift','rest','offer','reach'];
+const celUrls = celNames.map(name => new URL(name+'.webp',import.meta.url).href);
+let fallbackImages;
+function preloadFallback() {
+  fallbackImages ??= celUrls.map(url => {
+    const image=new Image();
+    image.src=url;
+    return image;
+  });
 }
 function cancelSequence() {
   clearTimeout(actionTimer);
@@ -53,11 +57,12 @@ function pose(dt=0) {
   const age=(performance.now()-started)/1000;
   const blink=Math.max(0,1-Math.abs(clock-nextBlink)/.13);
   const values=player.step(action,age,clock,action==='notice'?target:look,blink,dt,still(),contact);
-  render?.(values);
+  if (render) render(values);
+  else if (fallback.src!==celUrls[values.Drawing]) fallback.src=celUrls[values.Drawing];
   if(action==='reach' && !hit && values.Extend>.89) {
     hit=true;
-    ripple.style.left=contact.x*100+'%';
-    ripple.style.top=contact.y*100+'%';
+    ripple.style.left=(249+8*values.AimX)/520*100+'%';
+    ripple.style.top=(396+10*values.AimY)/920*100+'%';
     if (!still()) ripple.animate([
       {opacity:.95,transform:'translate(-50%,-50%) scale(.3)'},
       {opacity:0,transform:'translate(-50%,-50%) scale(2.5)'}
@@ -81,9 +86,8 @@ function still() {
 function sync() {
   cancelAnimationFrame(frame); last=0;
   if (closed || document.hidden) return;
-  if (!render) updateFallback();
   pose();
-  if (!still() && (render || action==='reach')) frame=requestAnimationFrame(tick);
+  if (!still() && (render || ['guard','reach','beat'].includes(action))) frame=requestAnimationFrame(tick);
 }
 async function load() {
   if (render || loading || failed) return;
@@ -94,6 +98,7 @@ async function load() {
     sync();
   } catch (error) {
     failed=true;
+    preloadFallback();
     console.warn('Sora model unavailable',error);
   } finally { loading=false; }
 }
@@ -102,7 +107,8 @@ canvas.addEventListener('webglcontextlost', event => {
   cancelAnimationFrame(frame);
   render=null;
   stage.classList.remove('is-live');
-  updateFallback();
+  preloadFallback();
+  sync();
 });
 canvas.addEventListener('webglcontextrestored', () => { failed=false; load(); });
 function visibility() {
