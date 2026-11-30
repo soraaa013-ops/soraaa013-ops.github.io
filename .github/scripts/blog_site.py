@@ -149,7 +149,7 @@ def build_blog(output, articles, media):
         folder.mkdir()
         for name, encoded in media.items():
             (folder / name).write_bytes(base64.b64decode(encoded, validate=True))
-    for asset in ("blog.css", "blog.js"):
+    for asset in ("blog.css", "blog.js", "strings.js"):
         copyfile(ASSETS / asset, output / asset)
 
     def write(path, title, section, body, **kwargs):
@@ -169,7 +169,11 @@ def build_blog(output, articles, media):
     search = ('<form class="search" role="search" hidden><label for="query">搜索</label>'
               '<input id="query" name="q" type="search" placeholder="标题、项目、标签或正文" autocomplete="off">'
               '<kbd>/</kbd></form><p class="result" role="status" hidden></p>')
-    write("", "文章", "文章", heading("文章", len(items))+search+entries(items, True)+
+    masthead = ('<div class="index-heading">' + heading("文章", len(items)) +
+                '<div class="strings" hidden><canvas aria-hidden="true"></canvas>'
+                '<button type="button" aria-label="暂停粒子动画" title="暂停粒子动画">Ⅱ</button></div></div>'
+                '<script defer src="/blog/strings.js"></script>')
+    write("", "文章", "文章", masthead+search+entries(items, True)+
           '<button type="button" class="load-more" hidden>显示更多文章</button>' )
     for kind, title, groups in (("projects", "项目", projects), ("tags", "标签", topics)):
         write(kind+"/", title, title, heading(title, len(groups))+collection(groups, kind))
