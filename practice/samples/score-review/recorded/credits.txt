@@ -1,0 +1,7 @@
+鼓组：Black Pearl 4-piece，Glen MacArthur / AVL Drumkits。按 MIDI 力度选择采样层，降低弱拍底鼓。
+https://x42-plugins.com/x42/x42-avldrums
+https://bandshed.net/pdf/AVL-Drumkits%20CC-BY-SA%20License.pdf
+
+电贝斯、电吉他：Karoryfer Samples，经 Nicholaus P. Brosowsky 的 tonejs-instruments 分装，CC BY 3.0。按音高调用采样，加入拨弦错位、释放包络、声像和均衡。
+https://github.com/nbrosowsky/tonejs-instruments/blob/622c2f1c32c8cfce4158ddc3eb26e518ddef37e5/sample-source-info.txt
+https://creativecommons.org/licenses/by/3.0/
