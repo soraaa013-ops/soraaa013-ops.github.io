@@ -1,16 +1,40 @@
 """Compile public Markdown to a portable snapshot, then render static blog pages."""
+import base64
+import hashlib
 import json
-from collections import defaultdict
-from html import escape
+from datetime import date
+import re
+from blog_site import build_blog, plain_text
 from pathlib import Path
-from urllib.parse import quote, urlsplit, urlunsplit
+from urllib.parse import unquote, urlsplit, urlunsplit
 
 ROOT = Path(__file__).resolve().parents[2]
 SOURCE = ROOT.parent.parent / "MoonLake/Blog"
 SNAPSHOT = ROOT / "blog/articles.json"
 
 
-def compile_articles():
+def iso_date(meta, key):
+    value = meta.get(key)
+    return date.fromisoformat(str(value)).isoformat() if value is not None else ""
+
+
+def project_image(token, project, media):
+    url = urlsplit(token.attrGet("src"))
+    if url.scheme or url.netloc or url.path.startswith("/"):
+        return
+    relative = Path(unquote(url.path))
+    if relative.parts[:1] != ("assets",) or ".." in relative.parts:
+        raise ValueError(f"Local blog images must be under {project.name}/assets: {url.path}")
+    path = project / relative
+    if path.resolve() != path.absolute() or path.suffix.lower() not in (".png", ".jpg", ".jpeg", ".webp", ".gif"):
+        raise ValueError(f"Unsupported image: {relative}")
+    raw = path.read_bytes()
+    key = hashlib.sha256(raw).hexdigest() + path.suffix.lower()
+    media[key] = base64.b64encode(raw).decode("ascii")
+    token.attrSet("src", "/blog/media/" + key)
+
+
+def compile_blog(source=SOURCE, include_drafts=False):
     import yaml
     from markdown_it import MarkdownIt
 
@@ -28,7 +52,8 @@ def compile_articles():
 
     markdown.renderer.rules["link_open"] = render_link
     articles = []
-    for path in sorted(SOURCE.glob("*/*.md")):
+    media = {}
+    for path in sorted(source.glob("*/*.md")):
         if path.is_symlink() or path.parent.is_symlink() or path.name.startswith(".") or path.parent.name.startswith("."):
             continue
         lines = path.read_text(encoding="utf-8").splitlines()
@@ -36,64 +61,60 @@ def compile_articles():
             raise ValueError(f"{path.name} needs title and tags in YAML front matter")
         end = lines.index("---", 1)
         meta = yaml.safe_load("\n".join(lines[1:end]))
+        if not isinstance(meta, dict):
+            raise ValueError(f"Expected front matter in {path}")
+        if not isinstance(meta.get("draft", False), bool):
+            raise ValueError(f"draft must be true or false in {path}")
+        if meta.get("draft") and not include_drafts:
+            continue
         title, tags = meta["title"], meta["tags"]
         if not isinstance(title, str) or not title.strip() or not isinstance(tags, list) or not tags or not all(isinstance(t, str) and t.strip() for t in tags):
             raise ValueError(f"Invalid title or tags in {path.name}")
-        articles.append(dict(project=path.parent.name, slug=path.stem, title=title, tags=tags,
-                             body=markdown.render("\n".join(lines[end+1:]))))
-    if not articles:
-        raise ValueError(f"No public articles in {SOURCE}")
-    return articles
-
-
-def page(title, content):
-    return f"""<!doctype html>
-<html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>{escape(title)} · Sora</title><link rel="stylesheet" href="/blog/blog.css">
-<header><nav aria-label="路径"><a href="/">sora</a><span aria-hidden="true">/</span><a href="/blog/">blog</a></nav></header>
-<main class="journal">{content}</main></html>"""
-
-
-def tag_links(tags):
-    return " ".join(f'<a href="/blog/tags/{quote(t, safe="")}.html">#{escape(t)}</a>' for t in tags)
-
-
-def listing(articles):
-    rows = []
-    for item in articles:
-        project, slug = item["project"], item["slug"]
-        href = f'/blog/posts/{quote(project)}/{quote(slug)}.html'
-        rows.append(f'<tr><td class="project-id">{escape(project)}</td><td><a class="headline" href="{href}">{escape(item["title"])}</a></td><td class="tag-cell"><div class="tags">{tag_links(item["tags"])}</div></td></tr>')
-    return ('<table class="entries"><thead><tr><th scope="col">项目</th><th scope="col">文档</th>'
-            '<th scope="col">标签</th></tr></thead><tbody>' + "".join(rows) + '</tbody></table>')
-
-
-def build_blog(output, articles):
-    from shutil import copyfile
-    output.mkdir()
-    copyfile(ROOT / "blog/blog.css", output / "blog.css")
-    by_tag = defaultdict(list)
-    for item in articles:
-        for tag in item["tags"]:
-            if "/" in tag or "\\" in tag:
-                raise ValueError(f"Tag cannot contain path separators: {tag}")
-            by_tag[tag].append(item)
-        folder = output / "posts" / item["project"]
-        folder.mkdir(parents=True, exist_ok=True)
-        content = f'<article><p class="project-id">{escape(item["project"])}</p><h1>{escape(item["title"])}</h1><div class="tags">{tag_links(item["tags"])}</div><div class="prose">{item["body"]}</div></article><a href="/blog/">← 全部文章</a>'
-        (folder / (item["slug"] + ".html")).write_text(page(item["title"], content))
-    (output / "tags").mkdir()
-    for tag, items in by_tag.items():
-        title = "#" + tag
-        (output / "tags" / (tag + ".html")).write_text(page(title, f'<h1>{escape(title)}</h1>' + listing(items)))
-    (output / "index.html").write_text(page("项目文档", "<h1>项目文档</h1>" + listing(articles)))
+        published = iso_date(meta, "date")
+        updated = iso_date(meta, "updated")
+        if updated and published and updated < published:
+            raise ValueError(f"updated precedes date in {path}")
+        tokens = markdown.parse("\n".join(lines[end+1:]))
+        headings = []
+        used = set()
+        for i, token in enumerate(tokens):
+            for child in token.children or []:
+                if child.type == "image":
+                    project_image(child, path.parent, media)
+            if token.type == "heading_open":
+                inline = tokens[i+1]
+                label = plain_text(markdown.renderer.renderInline(inline.children, markdown.options, {}))
+                base = re.sub(r"[^\w-]+", "-", label.lower()).strip("-") or "section"
+                anchor = base
+                suffix = 1
+                while anchor in used:
+                    suffix += 1
+                    anchor = f"{base}-{suffix}"
+                used.add(anchor)
+                token.attrSet("id", anchor)
+                if token.tag in ("h2", "h3"):
+                    headings.append([anchor, label, token.tag])
+        body = markdown.renderer.render(tokens, markdown.options, {})
+        summary = meta.get("summary")
+        if summary is None:
+            first = re.search(r"<p>(.*?)</p>", body, re.S)
+            excerpt = plain_text(first.group(1) if first else body)
+            summary = excerpt[:100] + ("…" if len(excerpt) > 100 else "")
+        if not isinstance(summary, str):
+            raise ValueError(f"Expected text summary in {path}")
+        articles.append(dict(project=path.parent.name, slug=path.stem, title=("[草稿] " if meta.get("draft") else "") + title,
+                             tags=list(dict.fromkeys(tags)), date=published, updated=updated,
+                             summary=summary, headings=headings, body=body))
+    return {"articles": articles, "media": media}
 
 
 if __name__ == "__main__":
     import tempfile
-    articles = compile_articles()
+    if not SOURCE.is_dir():
+        raise SystemExit(f"Source directory missing: {SOURCE}")
+    snapshot = compile_blog()
     with tempfile.TemporaryDirectory(dir=SNAPSHOT.parent) as staging:
-        build_blog(Path(staging) / "preview", articles)
+        build_blog(Path(staging) / "preview", **snapshot)
         updated = Path(staging) / "articles.json"
-        updated.write_text(json.dumps(articles, ensure_ascii=False, indent=2) + "\n")
+        updated.write_text(json.dumps(snapshot, ensure_ascii=False, indent=2) + "\n")
         updated.replace(SNAPSHOT)

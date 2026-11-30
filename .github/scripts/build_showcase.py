@@ -6,7 +6,7 @@ import shutil
 import sys
 from pathlib import Path
 
-from blog import SOURCE, SNAPSHOT, build_blog, compile_articles
+from blog import SOURCE, SNAPSHOT, build_blog, compile_blog
 
 # Some local shells use an isolated Python while the system Python has Markdown.
 system_python = Path("/usr/bin/python3")
@@ -41,5 +41,5 @@ for folder in ("assets", "sora/live", "practice"):
     shutil.copytree(root / folder, output / folder)
 
 # Local builds use the editable originals. Pages uses the published HTML snapshot.
-articles = compile_articles() if SOURCE.is_dir() else json.loads(SNAPSHOT.read_text())
-build_blog(output / "blog", articles)
+snapshot = compile_blog() if SOURCE.is_dir() else json.loads(SNAPSHOT.read_text())
+build_blog(output / "blog", **snapshot)

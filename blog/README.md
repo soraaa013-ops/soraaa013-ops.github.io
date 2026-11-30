@@ -1,28 +1,50 @@
-# 项目博客
+# Sora Blog
 
-公开稿件位于工作区的 `MoonLake/Blog/<项目名>/<文件名>.md`。此目录内每个项目的 Markdown 都会发布。每篇文章用 YAML 写标题和 Obsidian 标签，正文使用 CommonMark，也支持表格。
+原稿保存在 `MoonLake/Blog/<项目>/<文件名>.md`。目录名决定所属项目，文件名决定永久链接。标题、标签和显示顺序都可以在 Markdown 里维护。
+
+## 写作与预览
+
+在主页仓库根目录运行。写作工具使用 Python 3、markdown-it-py 和 PyYAML，工作区的系统 Python 已安装这些依赖。
+
+```sh
+/usr/bin/python3 blog/manage.py new metronome audio-clock --title '音频时钟与界面刷新' --tag 音乐 --tag Web音频
+/usr/bin/python3 blog/manage.py preview --drafts
+```
+
+打开终端显示的本地地址。保存笔记后刷新浏览器即可看到修改。省略 `--drafts` 可检查公开版本。也可以在 Obsidian 中直接新建文章：
 
 ```markdown
 ---
-title: 一次选型的来由
-tags: [工程验证, 平台工程]
+title: 音频时钟与界面刷新
+tags: [音乐, Web音频]
+date: 2026-11-30
+draft: true
 ---
 
-正文从这里开始。
+正文……
+
+## 音频时钟
+
+![调度时间线](assets/timing.png)
 ```
 
-网页地址是 `/blog/posts/<项目名>/<文件名>.html`。修改标题保留链接；同目录的 Markdown 文件可用相对链接互引。图片使用公开 URL。
+- `title` 和 `tags` 必填。可选的 `summary` 控制列表、搜索描述和 RSS 摘要，默认截取正文首段。
+- `date` 是发布日期，`updated` 是修订日期，均使用 YYYY-MM-DD。缺少日期的旧稿归入「未标日期」。新草稿发布前可以调整日期。
+- `draft: true` 只用于本地草稿预览。准备好后改为 `false`。省略该字段的稿件按公开文章处理。
+- 正文支持 CommonMark、表格、代码块和相对 Markdown 链接。两个及以上二、三级标题会生成可折叠目录。图片可用公开 URL，或放在当前项目的 `assets/` 下，以标准 Markdown 图片语法引用 PNG、JPEG、GIF 或 WebP。发布时只打包公开文章引用的本地图片。
 
-编辑后在主页项目目录运行以下命令。读取原稿需要 Python 3、markdown-it-py 和 PyYAML，工作区的系统 Python 已安装。
+## 发布
 
 ```sh
 /usr/bin/python3 .github/scripts/blog.py
+git diff --stat -- blog/articles.json
 ```
 
-脚本刷新 `blog/articles.json`，只保存公开文章的展示字段和已渲染正文。将快照更新发布到主页仓库 main，现有 GitHub Pages 工作流会构建索引、标签和文章页。删除或新增文章也通过同一次刷新生效。没有知识库的 CI 从快照构建。有知识库的本地预览直接读取当前 Markdown：
+将更新后的 `blog/articles.json` 提交并推送到主页仓库 main。Pages 从该快照生成网站。快照包含渲染正文、公开元数据和引用的图片；源 Markdown 留在 MoonLake。索引、项目页、标签页、归档和 RSS 会随新增、修改或删除文章一起更新。文章原网址为 `/blog/posts/<项目>/<文件名>.html`。
 
-```sh
-preview=$(mktemp -d)
-/usr/bin/python3 .github/scripts/build_showcase.py "$preview/site"
-python3 -m http.server 3000 --directory "$preview/site"
-```
+## 扩展
+
+- `.github/scripts/blog.py` 将 Markdown 编译成快照。新元数据和 Markdown 处理放在这里。
+- `.github/scripts/blog_site.py` 将同一份快照渲染为静态页面与 RSS。路由、公共页面布局和文章视图放在这里。
+- `blog/blog.css` 管理字体、颜色和响应式布局。`blog/blog.js` 增强搜索和分批显示。关闭 JavaScript 时所有文章和分类仍可访问。
+- `blog/manage.py` 只负责本地写作。GitHub Actions 构建网页只依赖 Python 标准库。
