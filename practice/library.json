@@ -1,5 +1,45 @@
 [
   {
+    "id": "constellation-lead-full",
+    "title": "若能化作星座",
+    "version": "原声练习版 · 主音吉他弱化 · 全曲",
+    "speed": 1,
+    "duration": 258,
+    "file": "samples/constellation-lead-full.mp3"
+  },
+  {
+    "id": "constellation-lead-speed-9",
+    "title": "若能化作星座",
+    "version": "原声练习版 · 主音吉他弱化 · 全曲",
+    "speed": 0.9,
+    "duration": 286,
+    "file": "samples/constellation-lead-0.9x.mp3"
+  },
+  {
+    "id": "constellation-lead-speed-8",
+    "title": "若能化作星座",
+    "version": "原声练习版 · 主音吉他弱化 · 全曲",
+    "speed": 0.8,
+    "duration": 322,
+    "file": "samples/constellation-lead-0.8x.mp3"
+  },
+  {
+    "id": "constellation-lead-speed-7",
+    "title": "若能化作星座",
+    "version": "原声练习版 · 主音吉他弱化 · 全曲",
+    "speed": 0.7,
+    "duration": 368,
+    "file": "samples/constellation-lead-0.7x.mp3"
+  },
+  {
+    "id": "constellation-lead-speed-6",
+    "title": "若能化作星座",
+    "version": "原声练习版 · 主音吉他弱化 · 全曲",
+    "speed": 0.6,
+    "duration": 429,
+    "file": "samples/constellation-lead-0.6x.mp3"
+  },
+  {
     "id": "constellation-recorded-mix",
     "title": "若能化作星座",
     "version": "实录采样 · 原唱合奏 · 原曲 2:45–3:09",
@@ -128,14 +168,6 @@
     "speed": 1,
     "duration": 24,
     "file": "samples/constellation-lead-preview.wav"
-  },
-  {
-    "id": "constellation-lead-full",
-    "title": "若能化作星座",
-    "version": "主音吉他弱化 · 改进版 · 完整版",
-    "speed": 1,
-    "duration": 258,
-    "file": "samples/constellation-lead-full.mp3"
   },
   {
     "id": "constellation-pan",
