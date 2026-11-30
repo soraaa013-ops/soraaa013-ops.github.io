@@ -1,6 +1,6 @@
 # 项目博客
 
-公开稿件位于工作区的 `MoonLake/Work/Blog/<项目名>/<文件名>.md`。此目录内每个项目的 Markdown 都会发布。每篇文章用 YAML 写标题和 Obsidian 标签，正文使用 CommonMark，也支持表格。
+公开稿件位于工作区的 `MoonLake/Blog/<项目名>/<文件名>.md`。此目录内每个项目的 Markdown 都会发布。每篇文章用 YAML 写标题和 Obsidian 标签，正文使用 CommonMark，也支持表格。
 
 ```markdown
 ---

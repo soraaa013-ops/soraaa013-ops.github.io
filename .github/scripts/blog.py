@@ -6,7 +6,7 @@ from pathlib import Path
 from urllib.parse import quote, urlsplit, urlunsplit
 
 ROOT = Path(__file__).resolve().parents[2]
-SOURCE = ROOT.parent.parent / "MoonLake/Work/Blog"
+SOURCE = ROOT.parent.parent / "MoonLake/Blog"
 SNAPSHOT = ROOT / "blog/articles.json"
 
 
@@ -49,8 +49,8 @@ def compile_articles():
 def page(title, content):
     return f"""<!doctype html>
 <html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>{escape(title)} · Sora</title><link rel="stylesheet" href="/styles.css"><link rel="stylesheet" href="/blog/blog.css">
-<header class="site-header"><a class="wordmark" href="/">Sora<span>.</span></a><nav aria-label="主导航"><a href="/">主页</a><a href="/blog/">项目博客</a></nav></header>
+<title>{escape(title)} · Sora</title><link rel="stylesheet" href="/blog/blog.css">
+<header><nav aria-label="路径"><a href="/">sora</a><span aria-hidden="true">/</span><a href="/blog/">blog</a></nav></header>
 <main class="journal">{content}</main></html>"""
 
 
@@ -63,8 +63,9 @@ def listing(articles):
     for item in articles:
         project, slug = item["project"], item["slug"]
         href = f'/blog/posts/{quote(project)}/{quote(slug)}.html'
-        rows.append(f'<li><span class="project-id">{escape(project)}</span><a class="headline" href="{href}">{escape(item["title"])}</a><div class="tags">{tag_links(item["tags"])}</div></li>')
-    return '<ul class="entries">' + "".join(rows) + '</ul>'
+        rows.append(f'<tr><td class="project-id">{escape(project)}</td><td><a class="headline" href="{href}">{escape(item["title"])}</a></td><td class="tag-cell"><div class="tags">{tag_links(item["tags"])}</div></td></tr>')
+    return ('<table class="entries"><thead><tr><th scope="col">项目</th><th scope="col">文档</th>'
+            '<th scope="col">标签</th></tr></thead><tbody>' + "".join(rows) + '</tbody></table>')
 
 
 def build_blog(output, articles):
@@ -85,7 +86,7 @@ def build_blog(output, articles):
     for tag, items in by_tag.items():
         title = "#" + tag
         (output / "tags" / (tag + ".html")).write_text(page(title, f'<h1>{escape(title)}</h1>' + listing(items)))
-    (output / "index.html").write_text(page("项目博客", "<h1>项目博客</h1>" + listing(articles)))
+    (output / "index.html").write_text(page("项目文档", "<h1>项目文档</h1>" + listing(articles)))
 
 
 if __name__ == "__main__":

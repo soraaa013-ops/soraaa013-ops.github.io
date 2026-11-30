@@ -2,7 +2,7 @@
   {
     "project": "ai-gateway-research",
     "slug": "overview",
-    "title": "模型网关要统一到哪一层？",
+    "title": "模型网关的协议适配与验证范围",
     "tags": [
       "AI",
       "平台工程"
@@ -12,7 +12,7 @@
   {
     "project": "dashboard-plugin",
     "slug": "overview",
-    "title": "给迁走的插件留一个入口",
+    "title": "Dashboard 插件迁移与源码归档",
     "tags": [
       "Obsidian",
       "工程维护"
@@ -22,7 +22,7 @@
   {
     "project": "data-ingestion-research",
     "slug": "overview",
-    "title": "昨天的工单，今天还能拿来复现训练吗？",
+    "title": "训练数据的快照、增量与复现",
     "tags": [
       "数据工程",
       "平台工程"
@@ -32,7 +32,7 @@
   {
     "project": "enterprise-semantic-layer-research",
     "slug": "overview",
-    "title": "让 Agent 查营收前，先说清营收怎么算",
+    "title": "语义层中的指标口径与查询执行",
     "tags": [
       "AI",
       "数据工程"
@@ -42,7 +42,7 @@
   {
     "project": "happy-codex-bridge",
     "slug": "overview",
-    "title": "手机选了模型，这一轮真的用上了吗？",
+    "title": "Codex 模型回执与轮次匹配",
     "tags": [
       "AI",
       "工程验证"
@@ -52,7 +52,7 @@
   {
     "project": "happy-harmony",
     "slug": "overview",
-    "title": "先用网页外壳验证一条手机会话",
+    "title": "ArkWeb 客户端的会话验证",
     "tags": [
       "移动端",
       "AI"
@@ -62,7 +62,7 @@
   {
     "project": "homepage",
     "slug": "overview",
-    "title": "一篇笔记怎样走到个人主页",
+    "title": "Markdown 到 GitHub Pages 的构建流程",
     "tags": [
       "静态网站",
       "写作"
@@ -72,7 +72,7 @@
   {
     "project": "jev-eval-lab",
     "slug": "overview",
-    "title": "多答对一点，足够换一个裁判吗？",
+    "title": "RewardBench 2 上的裁判配对比较",
     "tags": [
       "AI",
       "模型评测"
@@ -82,7 +82,7 @@
   {
     "project": "jupyter-platform-poc",
     "slug": "overview",
-    "title": "Kernel 单独跑起来以后，该验收什么？",
+    "title": "Jupyter Kernel 分离部署与隔离验证",
     "tags": [
       "平台工程",
       "Jupyter"
@@ -92,7 +92,7 @@
   {
     "project": "metronome",
     "slug": "overview",
-    "title": "网页节拍器的下一拍应该什么时候发声？",
+    "title": "Web Audio 节拍调度",
     "tags": [
       "音乐",
       "Web音频"
@@ -102,7 +102,7 @@
   {
     "project": "moon-plugins",
     "slug": "overview",
-    "title": "更新插件时，哪些文件应该进入笔记库？",
+    "title": "Obsidian 插件的构建与部署",
     "tags": [
       "Obsidian",
       "工程维护"
@@ -112,7 +112,7 @@
   {
     "project": "moonforge",
     "slug": "overview",
-    "title": "云工作站显示关机以后，计算计费停了吗？",
+    "title": "云工作站停机与计费状态校验",
     "tags": [
       "云计算",
       "工程验证"
@@ -122,7 +122,7 @@
   {
     "project": "nightreign-forensics",
     "slug": "overview",
-    "title": "怎样用一条地图线索把三个候选缩到一个？",
+    "title": "地图档案的多条件筛选",
     "tags": [
       "游戏",
       "数据检索"
@@ -132,7 +132,7 @@
   {
     "project": "nightreign-pet",
     "slug": "overview",
-    "title": "桌宠暂停后，哪只时钟应该停下来？",
+    "title": "课程计时与角色动画的暂停逻辑",
     "tags": [
       "游戏",
       "交互设计"
@@ -142,7 +142,7 @@
   {
     "project": "obsidian-ui",
     "slug": "overview",
-    "title": "同一个组件应该画在哪个窗口里？",
+    "title": "多窗口组件的 Document 与生命周期",
     "tags": [
       "Obsidian",
       "前端"
@@ -152,7 +152,7 @@
   {
     "project": "sora-atelier",
     "slug": "overview",
-    "title": "换了五种画风，怎样让角色还是同一个人？",
+    "title": "角色设定的跨画风一致性",
     "tags": [
       "角色设计",
       "创作"
@@ -162,7 +162,7 @@
   {
     "project": "steam-agent",
     "slug": "overview",
-    "title": "游戏库里有一款游戏，它现在能在这台电脑上启动吗？",
+    "title": "Steam 游戏库、本机安装与启动状态",
     "tags": [
       "桌面工具",
       "AI"
@@ -172,7 +172,7 @@
   {
     "project": "work-engineering",
     "slug": "overview",
-    "title": "一份工程方案应该留下哪一个判断？",
+    "title": "工程方案的验证记录",
     "tags": [
       "工程维护",
       "写作"
