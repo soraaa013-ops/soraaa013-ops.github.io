@@ -1,32 +1,23 @@
-<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>伴奏练习室 · Sora</title><link rel="stylesheet" href="style.css"></head><body><main>
-<a href="/">← Sora 的主页</a>
-<h1>伴奏练习室</h1><p>选择原曲，在本机生成一份可以跟弹的 WAV。</p>
-<section id="constellation" aria-labelledby="sample-title">
-  <h2 id="sample-title">若能化作星座 · 伴奏试听</h2>
-  <p>选自原曲 2:45–3:09，可对照试听同一段的两种处理效果。</p>
-  <div class="samples">
-    <article>
-      <h3>原声 · 压低右侧吉他</h3>
-      <p>1.0 倍 · 24 秒</p>
-      <audio controls preload="metadata" src="samples/constellation-pan.wav" aria-label="试听原声伴奏"></audio>
-      <a href="samples/constellation-pan.wav" download="若能化作星座-右侧吉他压低-1.0x-片段.wav" aria-label="下载原声伴奏 WAV">下载 WAV</a>
-    </article>
-    <article>
-      <h3>合成器 · 键盘、贝斯与鼓</h3>
-      <p>0.6 倍 · 40 秒</p>
-      <audio controls preload="metadata" src="samples/constellation-synth.wav" aria-label="试听合成器伴奏"></audio>
-      <a href="samples/constellation-synth.wav" download="若能化作星座-合成器-0.6x-片段.wav" aria-label="下载合成器伴奏 WAV">下载 WAV</a>
-    </article>
-  </div>
-</section>
-<section><h2>原曲</h2><label>音频文件 <input id="file" type="file" accept="audio/*,.wav,.mp3,.m4a,.flac,.ogg"></label>
-<audio id="original" controls hidden aria-label="原曲试听"></audio></section>
-<section><h2>制作伴奏</h2><div class="grid">
-<label>伴奏方式<select id="mode"><option value="pan">原声 · 按声像压低吉他</option><option value="synth">合成器 · 和弦、贝斯与鼓</option></select></label>
-<label>练习速度<select id="speed"><option>1.0</option><option>0.9</option><option>0.8</option><option>0.7</option><option>0.6</option></select></label></div>
-<div id="pan"><p>先戴耳机听原曲，选择目标吉他更响的一侧。该侧的其他乐器也可能变轻。两把琴同居中央时效果有限。</p><div class="grid"><label>吉他位置<select id="side"><option value="right">右侧</option><option value="left">左侧</option></select></label><label>压低程度<select id="amount"><option value="1">最大</option><option value="0.75">较强</option><option value="0.5">适中</option></select></label></div></div>
-<div id="synth" hidden><p>按原曲速度每两拍估算一个大、小三和弦，用键盘、贝斯和鼓重新演奏。适合速度稳定的 4/4 拍歌曲。</p><div class="grid"><label>原曲 BPM<input id="bpm" type="number" min="40" max="240" value="120"></label><label>第一拍位置（秒）<input id="offset" type="number" min="0" value="0" step="0.01"></label></div></div>
-<label class="check" id="removedLabel"><input id="removed" type="checkbox"> 单独听被压低的声音，检查是否选对吉他</label>
-<button id="make" disabled>生成伴奏</button><p id="status" role="status">等待选择原曲。</p>
-<audio id="result" controls hidden aria-label="伴奏试听"></audio><a id="save" hidden>下载 WAV</a></section>
-</main><script src="app.js"></script></body></html>
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="theme-color" content="#f7f5ef"><title>伴奏库 · Sora</title><link rel="stylesheet" href="library.css"></head>
+<body><main>
+<nav><a href="/">← Sora 的主页</a><button id="account">管理曲库</button></nav>
+<header><h1>伴奏库</h1><button id="add" class="primary">＋ 新增伴奏</button></header>
+<label for="search">搜索曲库</label><input type="search" id="search" placeholder="搜索曲名或版本">
+<p id="status" role="status"></p><p id="count"></p><div id="list"></div>
+</main>
+<dialog id="auth" aria-labelledby="auth-title"><form id="login">
+<h2 id="auth-title">管理公开曲库</h2><p>使用仅授权给主页仓库、具有 Contents 读写权限的 GitHub 细粒度令牌。令牌仅在当前页面内存中使用。</p><a href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noreferrer">在 GitHub 创建令牌 ↗</a>
+<label>GitHub 令牌<input required type="password" id="token" autocomplete="off" spellcheck="false"></label><p role="alert" class="error"></p>
+<footer><button type="button" data-close>取消</button><button class="primary">进入管理</button></footer>
+</form></dialog>
+<dialog id="editor" aria-labelledby="edit-title"><form id="edit">
+<h2 id="edit-title">新增伴奏</h2><label>曲名<input id="title" required maxlength="120"></label>
+<label>版本说明<input id="version" maxlength="160" placeholder="例如：专辑版 · 去主音吉他"></label>
+<label>速度（倍）<input id="speed" required type="number" min="0.1" max="4" step="0.01" value="1" inputmode="decimal"></label>
+<label><span id="file-label">音频文件</span><input type="file" id="file" accept="audio/*,.mp3,.wav,.m4a,.aac,.flac,.ogg,.opus"></label>
+<small>单个文件最多 25 MB，保存后可在主页公开试听和下载。</small><p role="alert" class="error"></p>
+<footer><button type="button" data-close>取消</button><button class="primary">保存到曲库</button></footer>
+</form></dialog>
+<dialog id="confirm" aria-labelledby="confirm-title"><form id="remove"><h2 id="confirm-title">删除这条伴奏？</h2><p id="target"></p><p role="alert" class="error"></p><footer><button type="button" data-close>取消</button><button class="danger">确认删除</button></footer></form></dialog>
+<script type="module" src="library.js"></script></body></html>
