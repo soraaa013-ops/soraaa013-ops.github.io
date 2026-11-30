@@ -1,5 +1,21 @@
 [
   {
+    "id": "constellation-vocal-review-mix",
+    "title": "若能化作星座",
+    "version": "原唱混音 · GeneralUser GS · 原曲 2:45–3:09",
+    "speed": 1,
+    "duration": 24,
+    "file": "samples/score-review/vocal-mix/mix.mp3"
+  },
+  {
+    "id": "constellation-vocal-review-slow",
+    "title": "若能化作星座",
+    "version": "原唱混音 · GeneralUser GS · 原曲 2:45–3:09",
+    "speed": 0.6,
+    "duration": 40,
+    "file": "samples/score-review/vocal-mix/slow.mp3"
+  },
+  {
     "id": "constellation-review-mix-generaluser",
     "title": "若能化作星座",
     "version": "音频转录校谱稿 · GeneralUser GS · 原速合奏 · 原曲 2:45–3:09",
