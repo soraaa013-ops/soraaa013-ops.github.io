@@ -31,9 +31,10 @@ def new_draft(args):
 
 def preview(args):
     # Serve each HTML request from a fresh render; media and CSS use that render.
-    from shutil import rmtree
+    from shutil import copytree, rmtree
     with tempfile.TemporaryDirectory() as staging:
         root = Path(staging)
+        copytree(Path(__file__).resolve().parents[1] / "sora/live", root / "sora/live")
         def render():
             with tempfile.TemporaryDirectory(dir=root) as temp:
                 built = Path(temp) / "blog"
@@ -52,7 +53,7 @@ def preview(args):
                     self.send_header("Location", "/blog/")
                     self.end_headers()
                     return
-                if path.endswith(("/", ".html", ".xml")):
+                if path.startswith("/blog/") and path.endswith(("/", ".html", ".xml")):
                     try:
                         render()
                     except (ValueError, OSError, KeyError) as error:

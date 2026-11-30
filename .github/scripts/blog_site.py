@@ -169,7 +169,9 @@ def build_blog(output, articles, media):
     search = ('<form class="search" role="search" hidden><label for="query">搜索</label>'
               '<input id="query" name="q" type="search" placeholder="标题、项目、标签或正文" autocomplete="off">'
               '<kbd>/</kbd></form><p class="result" role="status" hidden></p>')
-    masthead = '<div class="index-heading">' + heading("项目手记", len(items)) + "</div>"
+    masthead = ('<div class="index-heading">' + heading("项目手记", len(items)) +
+                '<iframe class="sora-portrait" src="/sora/live/index.html" '
+                'title="Sora 的互动立绘"></iframe></div>')
     write("", "文章", "文章", masthead+search+entries(items, True)+
           '<button type="button" class="load-more" hidden>显示更多文章</button>' )
     for kind, title, groups in (("projects", "项目", projects), ("tags", "标签", topics)):
