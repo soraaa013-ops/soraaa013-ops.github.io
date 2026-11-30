@@ -1,3 +1,4 @@
+import {createSoftwareRenderer} from './atlas.js';
 import {createRenderer} from './renderer.js';
 import {motionPlayer, duration} from './motion.js';
 const player=motionPlayer();
@@ -33,13 +34,17 @@ function setAction(name) {
 }
 const celNames = ['guard','temple','cheek','lift','rest','offer','reach'];
 const celUrls = celNames.map(name => new URL(name+'.webp',import.meta.url).href);
-let fallbackImages;
-function preloadFallback() {
-  fallbackImages ??= celUrls.map(url => {
-    const image=new Image();
-    image.src=url;
-    return image;
-  });
+let software, softwareLoad;
+function loadSoftware() {
+  if (softwareLoad || still()) return;
+  const surface=document.createElement('canvas');
+  surface.className='sora-software';
+  surface.setAttribute('aria-hidden','true');
+  softwareLoad=createSoftwareRenderer(surface).then(draw=>{
+    stage.insertBefore(surface,ripple);
+    software=draw;
+    sync();
+  }).catch(()=>{}); // The small individual portraits also work without a canvas.
 }
 function cancelSequence() {
   clearTimeout(actionTimer);
@@ -58,6 +63,7 @@ function pose(dt=0) {
   const blink=Math.max(0,1-Math.abs(clock-nextBlink)/.13);
   const values=player.step(action,age,clock,action==='notice'?target:look,blink,dt,still(),contact);
   if (render) render(values);
+  else if (software && !still()) software(values);
   else if (fallback.src!==celUrls[values.Drawing]) fallback.src=celUrls[values.Drawing];
   if(action==='reach' && !hit && values.Extend>.89) {
     hit=true;
@@ -71,7 +77,7 @@ function pose(dt=0) {
 }
 
 function tick(now) {
-  if (!last || now-last >= (action==='idle' ? 32 : 14)) {
+  if (!last || action!=='idle' || now-last >= 32) {
     const dt = last ? Math.min(now-last,90)/1000 : 0;
     clock += dt; last = now;
     if (clock>nextBlink+.16) nextBlink=clock+2.7+Math.random()*2;
@@ -84,8 +90,11 @@ function still() {
   return reduce.matches || !document.documentElement.classList.contains('motion-running');
 }
 function sync() {
-  cancelAnimationFrame(frame); last=0;
-  if (closed || document.hidden) return;
+  cancelAnimationFrame(frame);
+  if (closed || document.hidden) { last=0; return; }
+  if (!render && !still() && (failed || action!=='idle')) loadSoftware();
+  stage.classList.toggle('is-software',Boolean(!render && software && !still()));
+  last=performance.now();
   pose();
   if (!still() && (render || ['guard','reach','beat'].includes(action))) frame=requestAnimationFrame(tick);
 }
@@ -98,7 +107,7 @@ async function load() {
     sync();
   } catch (error) {
     failed=true;
-    preloadFallback();
+    sync();
     console.warn('Sora model unavailable',error);
   } finally { loading=false; }
 }
@@ -107,7 +116,7 @@ canvas.addEventListener('webglcontextlost', event => {
   cancelAnimationFrame(frame);
   render=null;
   stage.classList.remove('is-live');
-  preloadFallback();
+  failed=true;
   sync();
 });
 canvas.addEventListener('webglcontextrestored', () => { failed=false; load(); });

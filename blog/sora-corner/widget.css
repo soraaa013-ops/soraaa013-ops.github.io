@@ -8,8 +8,8 @@
 }
 .sora-stage canvas, .sora-stage img { position: absolute; inset: 0; width: 100%; height: 100%; }
 .sora-stage canvas { opacity: 0; }
-.sora-stage.is-live canvas { opacity: 1; }
-.sora-stage.is-live img { opacity: 0; }
+.sora-stage.is-live canvas:not(.sora-software), .sora-stage.is-software .sora-software { opacity: 1; }
+.sora-stage.is-live img, .sora-stage.is-software img { opacity: 0; }
 .sora-tools { display: flex; gap: .3rem; }
 .sora-tools button, .sora-show {
   pointer-events: auto; cursor: pointer; padding: .28rem .65rem; font: .75rem/1.4 var(--mono);

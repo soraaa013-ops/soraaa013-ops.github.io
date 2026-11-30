@@ -21,7 +21,7 @@ async function modelFrames(browser) {
   const page = await browser.newPage();
   await page.goto(url);
   await page.locator('.sora-stage.is-live').waitFor();
-  await verifyFiles(page,['motion.js','renderer.js','sora.model3.json','sora.moc3','sora.2048/texture_00.png']);
+  await verifyFiles(page,['motion.js','renderer.js','sora.model3.json','sora.moc3','atlas.js','atlas.json','gestures.webp']);
   await page.evaluate(async () => {
     const canvas = document.createElement('canvas');
     canvas.style.cssText = 'width:260px;height:460px';
@@ -77,6 +77,13 @@ async function modelFrames(browser) {
       snapshot({Drawing:i, Travel:s, Breath:s, Chin:s, HairFollow:s, Gaze:s, Blink:1, Smile:1, Brows:s, AimX:s, AimY:s});
     },[i,sign]);
   }
+  // Cross both the old cel cuts and the new subframe boundaries at nearly the same phase.
+  for (let i=1;i<12;i++) {
+    const phase=i/2;
+    for(const [tag,offset] of [['a',-.001],['b',.001]]) {
+      save('cut-'+i+tag+'.png',await page.evaluate(p=>snapshot({Position:p,Drawing:Math.round(p)}),phase+offset));
+    }
+  }
   const visited = {};
   for (const [name,length] of [['guard',49],['reach',36],['interrupt',50]]) {
     fs.mkdirSync(path.join(output,name),{recursive:true});
@@ -84,7 +91,7 @@ async function modelFrames(browser) {
     for(let i=0;i<length;i++) save(name+'/'+String(i).padStart(2,'0')+'.png',await page.evaluate(([n,f])=>frameAt(n,f),[name,i]));
     visited[name]=await page.evaluate(()=>Array.from(seen).sort());
     const required=name==='guard'?[0,1,2,3,4]:name==='reach'?[4,5,6]:[2,3,4,5,6];
-    assert.deepEqual(visited[name],required,'Missing poses in '+name);
+    assert.ok(required.every(id=>visited[name].includes(id)),'Missing poses in '+name);
   }
   const stats={minimumAreaRatio:await page.evaluate(()=>smallestAreaRatio),visited};
   fs.writeFileSync(path.join(output,'geometry.json'),JSON.stringify(stats));
@@ -121,7 +128,8 @@ async function widgetFrames(browser) {
     await tap();
     await page.clock.runFor(480);
     assert.equal(await stage.getAttribute('data-action'),'reach');
-    if(!webgl){
+    if(!webgl && motion!=='reduce') await page.locator('.is-software').waitFor();
+    if(!webgl && motion==='reduce'){
       const expected='reach.webp';
       assert.equal(await stage.locator('img').evaluate(async img=>{await img.decode();return img.src.split('/').pop();}),expected);
     }

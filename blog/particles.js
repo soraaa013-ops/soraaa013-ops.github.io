@@ -12,15 +12,15 @@ function mountBackdrop() {
   let width, height, reach, points = [];
   let frame = 0, previous = 0, pointer = null;
 
+  const strokes = Array.from({length: 16}, () => []);
+
   function line(a, b, radius, strength) {
     const dx = a.x - b.x, dy = a.y - b.y;
     const distance = dx * dx + dy * dy;
     if (distance > radius * radius) return;
-    ctx.globalAlpha = strength * (1 - distance / (radius * radius));
-    ctx.beginPath();
-    ctx.moveTo(a.x, a.y);
-    ctx.lineTo(b.x, b.y);
-    ctx.stroke();
+    const opacity = strength * (1 - distance / (radius * radius));
+    const bucket = Math.round(opacity * 20);
+    if (bucket) strokes[bucket].push(a.x, a.y, b.x, b.y);
   }
 
   function draw(dt) {
@@ -39,19 +39,34 @@ function mountBackdrop() {
       const p = points[i];
       for (let j = i + 1; j < points.length; j++) line(p, points[j], reach, .39);
       if (pointer) line(p, pointer, reach * 1.35, .75);
-      ctx.globalAlpha = .68;
-      ctx.fillStyle = theme.matches ? '#cce9ff' : '#365a79';
-      ctx.beginPath();
-      ctx.arc(p.x, p.y, p.size, 0, Math.PI * 2);
-      ctx.fill();
     }
+    for (let i=1; i<strokes.length; i++) {
+      const lines=strokes[i];
+      if (!lines.length) continue;
+      ctx.globalAlpha=i/20;
+      ctx.beginPath();
+      for (let j=0; j<lines.length; j+=4) {
+        ctx.moveTo(lines[j],lines[j+1]);
+        ctx.lineTo(lines[j+2],lines[j+3]);
+      }
+      ctx.stroke();
+      lines.length=0;
+    }
+    ctx.globalAlpha = .68;
+    ctx.fillStyle = theme.matches ? '#cce9ff' : '#365a79';
+    ctx.beginPath();
+    for (const p of points) {
+      ctx.moveTo(p.x+p.size,p.y);
+      ctx.arc(p.x,p.y,p.size,0,Math.PI*2);
+    }
+    ctx.fill();
     ctx.globalAlpha = 1;
   }
 
   function resize() {
     width = canvas.clientWidth;
     height = canvas.clientHeight;
-    const dpr = Math.min(devicePixelRatio || 1, 2);
+    const dpr = Math.min(devicePixelRatio || 1, 1.5);
     canvas.width = Math.round(width * dpr);
     canvas.height = Math.round(height * dpr);
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);

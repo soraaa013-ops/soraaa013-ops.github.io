@@ -1,0 +1,9 @@
+{
+  "size": 2048,
+  "portrait": [260, 460],
+  "patch": [4, 40, 148, 259],
+  "padding": 2,
+  "columns": 13,
+  "steps": 12,
+  "count": 7
+}

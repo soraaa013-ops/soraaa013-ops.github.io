@@ -23,10 +23,13 @@ def fingerprint(files):
     return h.hexdigest()
 
 
-def inputs():
+def inputs(include_posters=True):
     files = [p for p in RUNTIME.rglob("*") if p.is_file()]
+    if not include_posters:
+        posters = {"rest.webp", "reach.webp", *(name+".webp" for name in CELS)}
+        files = [p for p in files if p.name not in posters]
     files += [HERE / (name + ".png") for name in CELS]
-    files += [HERE / name for name in ("SoraModel.kt", "capture.cjs", "review.py")]
+    files += [HERE / name for name in ("SoraModel.kt", "arm-guides.json", "bake_motion.py", "capture.cjs", "review.py")]
     files += [ROOT / name for name in ("blog/sora-corner.html",
                                          ".github/scripts/cubism_runtime.py")]
     return fingerprint(files)
@@ -58,6 +61,22 @@ def reference_checks(folder):
         if hand_error > 24:
             raise ValueError(f"{name}: resting hand moved against the skirt ({hand_error:.2f})")
         scores[name] = round(overlap, 4)
+    # At 260 px wide, switching cel ownership must not jump the painted hand.
+    for cut in range(1, 12):
+        pair = [Image.open(folder / f"cut-{cut}{tag}.png").convert("RGBA") for tag in ("a","b")]
+        frames = [Image.alpha_composite(Image.new("RGBA", im.size, "#535769"),im).convert("RGB") for im in pair]
+        delta = ImageChops.difference(*frames).crop((4,40,152,299))
+        channels = delta.split()
+        largest = ImageChops.lighter(ImageChops.lighter(channels[0], channels[1]), channels[2])
+        if sum(largest.histogram()[26:]) > 32 or max(ImageStat.Stat(delta).mean) > .9:
+            raise ValueError(f"Visible jump across pose {cut/2}")
+        if cut % 2:
+            for key in CELS[cut//2:cut//2+2]:
+                image = Image.open(folder / f"key-{key}.png").convert("RGBA")
+                reference = Image.alpha_composite(Image.new("RGBA",image.size,"#535769"),image).convert("RGB")
+                difference = ImageChops.difference(reference,frames[0]).crop((4,40,152,299))
+                if max(ImageStat.Stat(difference).mean) < 2:
+                    raise ValueError(f"Missing in-between next to {key}")
     return scores
 
 
@@ -112,10 +131,13 @@ def capture(url):
         folder = Path(temp)
         def browser(mode):
             run(["node", HERE / "capture.cjs", mode, url, folder], check=True)
+        source = inputs(include_posters=False)
         browser("model")
         scores = reference_checks(folder)
         write_fallbacks(folder)
         browser("widget")
+        if inputs(include_posters=False) != source:
+            raise ValueError("Sources changed during capture. Repeat against one build.")
         write_sheets(folder)
         record = {"inputs": inputs(), "evidence": evidence(), "silhouetteIoU": scores,
                   "geometry": json.loads((folder / "geometry.json").read_text())}
