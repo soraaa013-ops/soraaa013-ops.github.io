@@ -63,9 +63,9 @@ def page(title, section, path, content, description="Sora 的项目文章与工�
 <html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>{escape(title)} · Sora Blog</title><meta name="description" content="{escape(description)}">
 <link rel="canonical" href="{canonical}"><link rel="alternate" type="application/rss+xml" title="Sora Blog" href="/blog/feed.xml">
-<link rel="stylesheet" href="/blog/blog.css"><script defer src="/blog/blog.js"></script></head>
-<body><a class="skip" href="#main">跳到正文</a><header><div class="bar"><div class="brand"><a href="/">sora</a> / <a href="/blog/">blog</a></div>
-<nav aria-label="博客">{''.join(nav)}</nav><a class="rss" href="/blog/feed.xml">RSS</a></div></header>
+<link rel="stylesheet" href="/blog/blog.css"><script defer src="/blog/blog.js"></script><script defer src="/blog/particles.js"></script></head>
+<body><div class="backdrop" aria-hidden="true"><div class="aurora"></div><canvas></canvas></div><a class="skip" href="#main">跳到正文</a><header><div class="bar"><div class="brand"><a href="/">sora</a> / <a href="/blog/">blog</a></div>
+<nav aria-label="博客">{''.join(nav)}</nav><a class="rss" href="/blog/feed.xml">RSS</a><button type="button" class="motion" hidden>暂停动效</button></div></header>
 <main id="main">{content}</main><footer><a href="/">Sora 主页</a><a href="#main">回到顶部 ↑</a></footer></body></html>"""
 
 
@@ -149,7 +149,7 @@ def build_blog(output, articles, media):
         folder.mkdir()
         for name, encoded in media.items():
             (folder / name).write_bytes(base64.b64decode(encoded, validate=True))
-    for asset in ("blog.css", "blog.js", "strings.js"):
+    for asset in ("blog.css", "blog.js", "particles.js"):
         copyfile(ASSETS / asset, output / asset)
 
     def write(path, title, section, body, **kwargs):
@@ -169,10 +169,7 @@ def build_blog(output, articles, media):
     search = ('<form class="search" role="search" hidden><label for="query">搜索</label>'
               '<input id="query" name="q" type="search" placeholder="标题、项目、标签或正文" autocomplete="off">'
               '<kbd>/</kbd></form><p class="result" role="status" hidden></p>')
-    masthead = ('<div class="index-heading">' + heading("文章", len(items)) +
-                '<div class="strings" hidden><canvas aria-hidden="true"></canvas>'
-                '<button type="button" aria-label="暂停粒子动画" title="暂停粒子动画">Ⅱ</button></div></div>'
-                '<script defer src="/blog/strings.js"></script>')
+    masthead = '<div class="index-heading">' + heading("项目手记", len(items)) + "</div>"
     write("", "文章", "文章", masthead+search+entries(items, True)+
           '<button type="button" class="load-more" hidden>显示更多文章</button>' )
     for kind, title, groups in (("projects", "项目", projects), ("tags", "标签", topics)):
