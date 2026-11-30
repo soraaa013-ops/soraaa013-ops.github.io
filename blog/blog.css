@@ -168,3 +168,4 @@ article { box-sizing: content-box; padding: clamp(1rem, 4vw, 3rem); }
 .guides li { display: flex; align-items: baseline; gap: .45rem; }
 .guides small { color: var(--muted); font: .75rem var(--mono); }
 .series-nav { display: grid; gap: .35rem; margin-bottom: 1.5rem; }
+.sora-contact { position: absolute; width: 20px; height: 20px; opacity: 0; border: 2px solid #58a9c6; box-shadow: 0 0 0 2px #fff9; border-radius: 50%; pointer-events: none; }

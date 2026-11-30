@@ -201,7 +201,7 @@ def build_blog(output, articles, media):
     masthead = '<div class="index-heading">' + heading("项目手记", len(items)) + '</div>'
     companion = """<aside class="sora-corner" aria-label="Sora 看板娘" hidden>
     <p class="sora-line" role="status" hidden></p>
-    <button class="sora-stage" type="button" aria-label="和 Sora 互动，可以点头发或袖口">
+    <button class="sora-stage" type="button" aria-label="轻点 Sora，再点一次看看她的反应">
       <img src="/blog/sora-corner/rest.webp" alt="" width="520" height="920">
       <canvas aria-hidden="true"></canvas>
     </button>

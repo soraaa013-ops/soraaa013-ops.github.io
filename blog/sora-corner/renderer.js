@@ -1,4 +1,4 @@
-// Cubism Core evaluates our authored mesh keys. This model has one atlas and two unclipped meshes.
+// Cubism Core evaluates our authored mesh keys. This model has one atlas and unclipped gesture meshes.
 export async function createRenderer(canvas) {
   const base = new URL('.', import.meta.url);
   const script = document.createElement('script');
@@ -31,7 +31,7 @@ export async function createRenderer(canvas) {
     gl.attachShader(program, shader);
   }
   attach(gl.VERTEX_SHADER, 'attribute vec2 pos, uv; uniform vec2 scale; varying vec2 tex; void main(){tex=uv;gl_Position=vec4(pos*scale,0.,1.);}');
-  attach(gl.FRAGMENT_SHADER, 'precision mediump float; varying vec2 tex; uniform sampler2D atlas; void main(){gl_FragColor=texture2D(atlas,tex);}');
+  attach(gl.FRAGMENT_SHADER, 'precision mediump float; varying vec2 tex; uniform sampler2D atlas; uniform float opacity; void main(){gl_FragColor=texture2D(atlas,tex)*opacity;}');
   gl.linkProgram(program);
   if (!gl.getProgramParameter(program,gl.LINK_STATUS)) throw Error(gl.getProgramInfoLog(program));
   gl.useProgram(program);
@@ -45,6 +45,7 @@ export async function createRenderer(canvas) {
   gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR_MIPMAP_LINEAR);
   gl.enable(gl.BLEND);
   gl.blendFunc(gl.ONE,gl.ONE_MINUS_SRC_ALPHA);
+  const opacity = gl.getUniformLocation(program,'opacity');
   const pos = gl.getAttribLocation(program,'pos'), uv = gl.getAttribLocation(program,'uv');
   gl.enableVertexAttribArray(pos); gl.enableVertexAttribArray(uv);
   const d = model.drawables;
@@ -68,6 +69,8 @@ export async function createRenderer(canvas) {
     model.update();
     gl.clear(gl.COLOR_BUFFER_BIT);
     for (const mesh of meshes) {
+      if (d.opacities[mesh.i] <= .001) continue;
+      gl.uniform1f(opacity,d.opacities[mesh.i]);
       gl.bindBuffer(gl.ARRAY_BUFFER,mesh.pos);
       gl.bufferSubData(gl.ARRAY_BUFFER,0,d.vertexPositions[mesh.i]);
       gl.vertexAttribPointer(pos,2,gl.FLOAT,false,0,0);

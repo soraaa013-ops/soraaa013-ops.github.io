@@ -30,6 +30,26 @@
 			"Id": "Gaze",
 			"GroupId": "",
 			"Name": "Gaze"
+		},
+		{
+			"Id": "Smile",
+			"GroupId": "",
+			"Name": "Smile"
+		},
+		{
+			"Id": "GuardHand",
+			"GroupId": "",
+			"Name": "GuardHand"
+		},
+		{
+			"Id": "TapHand",
+			"GroupId": "",
+			"Name": "TapHand"
+		},
+		{
+			"Id": "Pose",
+			"GroupId": "",
+			"Name": "Gesture"
 		}
 	],
 	"ParameterGroups": [],
@@ -47,6 +67,14 @@
 		{
 			"Id": "Face",
 			"Name": "Face"
+		},
+		{
+			"Id": "Guard",
+			"Name": "Guard"
+		},
+		{
+			"Id": "Reach",
+			"Name": "Reach"
 		}
 	]
 }
