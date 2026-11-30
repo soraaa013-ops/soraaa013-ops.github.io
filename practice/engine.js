@@ -1,6 +1,6 @@
-// Worker audio is decoded at 22050 Hz to keep full-song renders practical on a phone.
-const rate = 22050;
-const N = 2048;
+// Retain the original mix's high frequencies. The sampled ensemble kit uses 22050 Hz.
+const rate = new URL(self.location.href).searchParams.get('rate')==='44100'?44100:22050;
+const N = rate===44100?4096:2048;
 const tau = 2 * Math.PI;
 const windowFn = Float64Array.from({length:N}, (_,i) => Math.sin(Math.PI*(i+.5)/N));
 const cos = Float64Array.from({length:N}, (_,i) => Math.cos(tau*i/N));
@@ -29,34 +29,42 @@ function spectrum(channel,start,re,im) {
 }
 function suppress(channels,side,amount,removed) {
   if(channels.length!==2) throw Error('原声模式需要立体声文件。单声道可使用合成器模式。');
-  const len=channels[0].length, output=channels.map(()=>new Float32Array(len));
+  const target=side==='left'?0:1, other=1-target;
+  const len=channels[0].length;
+  const residual=new Float32Array(len);
+  const output=removed?[new Float32Array(len),new Float32Array(len)]:channels.slice();
   const real=channels.map(()=>new Float64Array(N)),imag=channels.map(()=>new Float64Array(N));
+  const band=Float64Array.from({length:N},(_,i)=>{
+    const hz=Math.min(i,N-i)*rate/N;
+    return Math.max(0,Math.min(1,(hz-65)/95,(9500-hz)/4500));
+  });
   for(let start=-N/2;start<len;start+=N/2) {
     for(let ch=0;ch<2;ch++) spectrum(channels[ch],start,real[ch],imag[ch]);
     for(let i=0;i<N;i++) {
-      const a=Math.hypot(real[0][i],imag[0][i]), b=Math.hypot(real[1][i],imag[1][i]);
-      const dominance=(side==='left'?a-b:b-a)/(Math.max(a,b)+1e-9);
-      const cut=amount*Math.max(0,dominance);
-      const gain=removed?cut:1-cut;
-      for(let ch=0;ch<2;ch++) {real[ch][i]*=gain;imag[ch][i]*=gain;}
+      const targetPower=real[target][i]**2+imag[target][i]**2;
+      const otherPower=real[other][i]**2+imag[other][i]**2;
+      const mask=amount*band[i]*Math.max(0,1-otherPower/(targetPower+1e-12));
+      // Subtract only the side-specific component; equal, in-phase content cancels here.
+      real[target][i]=mask*(real[target][i]-real[other][i]);
+      imag[target][i]=mask*(imag[target][i]-imag[other][i]);
     }
-    for(let ch=0;ch<2;ch++) {
-      fft(real[ch],imag[ch],true);
-      for(let i=Math.max(0,-start);i<Math.min(N,len-start);i++)
-        output[ch][start+i]+=real[ch][i]*windowFn[i]/N;
-    }
+    fft(real[target],imag[target],true);
+    for(let i=Math.max(0,-start);i<Math.min(N,len-start);i++)
+      residual[start+i]+=real[target][i]*windowFn[i]/N;
   }
+  if(!removed)for(let i=0;i<len;i++)residual[i]=channels[target][i]-residual[i];
+  output[target]=residual;
   return output;
 }
 // Align overlapping grains by normalized correlation; use the same offset for both channels.
 function stretch(channels,speed) {
   if(speed===1) return channels;
-  const input=channels[0],len=Math.round(input.length/speed),hop=512;
+  const input=channels[0],len=Math.round(input.length/speed),hop=N/4;
   const out=channels.map(()=>new Float32Array(len));
   for(let pos=0;pos<len;pos+=hop) {
     const expected=Math.floor(pos*speed);
     let start=expected,best=-Infinity;
-    if(pos) for(let k=Math.max(0,expected-220);k<=Math.min(input.length-hop,expected+220);k+=4) {
+    if(pos) for(let k=Math.max(0,expected-Math.round(rate*.01));k<=Math.min(input.length-hop,expected+Math.round(rate*.01));k+=4) {
       let dot=0,power=1e-12;
       for(let j=0;j<hop && pos+j<len;j+=8) {
         const v=input[k+j];dot+=v*out[0][pos+j];power+=v*v;

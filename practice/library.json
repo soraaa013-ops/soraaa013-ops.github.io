@@ -1,5 +1,21 @@
 [
   {
+    "id": "constellation-lead-preview",
+    "title": "若能化作星座",
+    "version": "主音吉他弱化 · 改进版 · 片段",
+    "speed": 1,
+    "duration": 24,
+    "file": "samples/constellation-lead-preview.wav"
+  },
+  {
+    "id": "constellation-lead-full",
+    "title": "若能化作星座",
+    "version": "主音吉他弱化 · 改进版 · 完整版",
+    "speed": 1,
+    "duration": 258,
+    "file": "samples/constellation-lead-full.mp3"
+  },
+  {
     "id": "constellation-pan",
     "title": "若能化作星座",
     "version": "压低右侧吉他",

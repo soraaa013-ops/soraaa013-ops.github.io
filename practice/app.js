@@ -36,7 +36,8 @@ el('make').onclick=async()=>{
     const bpm=el('bpm').valueAsNumber,offset=el('offset').valueAsNumber;
     if(mode==='synth' && !(bpm>=40 && bpm<=240 && offset>=0))throw Error('请检查原曲 BPM 和第一拍位置。');
     el('status').textContent='正在读取原曲…';
-    const context=new OfflineAudioContext(2,1,22050);
+    const sampleRate=mode==='pan'?44100:22050;
+    const context=new OfflineAudioContext(2,1,sampleRate);
     const buffer=await context.decodeAudioData(await file.arrayBuffer());
     if(version!==generation)return;
     if(mode==='synth' && offset>=buffer.duration)throw Error('第一拍位置超出了音频时长。');
@@ -44,7 +45,7 @@ el('make').onclick=async()=>{
     const channels=Array.from({length:buffer.numberOfChannels},(_,i)=>buffer.getChannelData(i).slice());
     const speed=Number(el('speed').value),removed=mode==='pan' && el('removed').checked;
     el('status').textContent='正在本机制作伴奏…';
-    worker=new Worker('engine.js');
+    worker=new Worker('engine.js?rate='+sampleRate);
     worker.onerror=()=>finish('制作中断，请重试或用较短的片段试听。');
     worker.onmessage=({data})=>{
       if(version!==generation)return;
