@@ -1,8 +1,18 @@
 """Package the portfolio and current collection for GitHub Pages in a fresh directory."""
 import json
+import os
+from importlib.util import find_spec
 import shutil
 import sys
 from pathlib import Path
+
+from blog import SOURCE, SNAPSHOT, build_blog, compile_articles
+
+# Some local shells use an isolated Python while the system Python has Markdown.
+system_python = Path("/usr/bin/python3")
+if SOURCE.is_dir() and not all(find_spec(module) for module in ("markdown_it", "yaml")):
+    if system_python.exists() and Path(sys.executable).resolve() != system_python.resolve():
+        os.execv(system_python, [str(system_python), *sys.argv])
 
 root = Path(__file__).resolve().parents[2]
 source = root / "sora/gallery"
@@ -29,3 +39,7 @@ for filename in ("index.html", "styles.css", "script.js", ".nojekyll"):
     shutil.copyfile(root / filename, output / filename)
 for folder in ("assets", "sora/live", "practice"):
     shutil.copytree(root / folder, output / folder)
+
+# Local builds use the editable originals. Pages uses the published HTML snapshot.
+articles = compile_articles() if SOURCE.is_dir() else json.loads(SNAPSHOT.read_text())
+build_blog(output / "blog", articles)
