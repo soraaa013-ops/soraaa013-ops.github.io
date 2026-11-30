@@ -83,6 +83,8 @@ def entries(items, searchable=False):
             data = f' data-search="{escape(text)}"'
         project = link(group_path("projects", item["project"]), item["project"], "project-id")
         date = escape(item.get("date", ""))
+        if item.get("updated") and item["updated"] != item.get("date"):
+            date = "修订 " + escape(item["updated"])
         rows.append(f'<li{data}><div class="row-meta">{project}<time>{date}</time></div>'
                     f'<div class="row-text">{link(post_path(item), item["title"], "headline")}'
                     f'<p>{escape(item.get("summary", ""))}</p>{tags(item)}</div></li>')
@@ -95,7 +97,7 @@ def collection(groups, kind):
     return '<ul class="collection">' + "".join(rows) + "</ul>"
 
 
-def article(item, siblings, all_items):
+def article(item, siblings, all_items, series_links=""):
     project = item["project"]
     info = link(group_path("projects", project), project, "project-id")
     if item.get("date"):
@@ -120,7 +122,7 @@ def article(item, siblings, all_items):
         links = "".join(f'<li>{link(post_path(row), row["title"])}</li>' for row in related)
         more = f'<aside><h2>{label}</h2><ul>{links}</ul></aside>'
     return (f'<article><div class="meta">{info}</div><h1>{escape(item["title"])}</h1>{tags(item)}'
-            f'{toc}<div class="prose">{item["body"]}</div>{more}</article>')
+            f'{toc}<div class="prose">{item["body"]}</div>{series_links}{more}</article>')
 
 
 def feed(items):
@@ -168,6 +170,31 @@ def build_blog(output, articles, media):
         years[item.get("date", "")[:4] or "未标日期"].append(item)
         for tag in item["tags"]:
             topics[tag].append(item)
+    series = defaultdict(list)
+    for item in items:
+        if item.get("series"):
+            series[item["series"]].append(item)
+    guides, continuations = [], {}
+    for name, members in series.items():
+        members.sort(key=lambda row: row["part"])
+        if len({row["part"] for row in members}) != len(members):
+            raise ValueError(f"Duplicate part number in {name}")
+        path = f"series/{quote(name, safe='')}/"
+        guides.append(f'<li>{link(path, name)}<small>{len(members)} 篇</small></li>')
+        write(path, name, "文章", heading(name, len(members))+entries(members))
+        for index, row in enumerate(members):
+            links = [link(path, name)]
+            if index:
+                previous = members[index-1]
+                links.append(link(post_path(previous), "上一篇 · " + previous["title"]))
+            if index+1 < len(members):
+                following = members[index+1]
+                links.append(link(post_path(following), "下一篇 · " + following["title"]))
+            continuations[post_path(row)] = ('<section class="series-nav"><h2>专题阅读</h2>'
+                                             + "".join(links) + '</section>')
+    guide = ('<section class="guides"><h2>从这里开始</h2><ul>' + "".join(guides)
+             + '</ul></section>') if guides else ""
+    recent = sorted(items, key=lambda row: row.get("updated") or row.get("date", ""), reverse=True)
     search = ('<form class="search" role="search" hidden><label for="query">搜索</label>'
               '<input id="query" name="q" type="search" placeholder="标题、项目、标签或正文" autocomplete="off">'
               '<kbd>/</kbd></form><p class="result" role="status" hidden></p>')
@@ -182,7 +209,7 @@ def build_blog(output, articles, media):
     <button class="sora-hide" type="button">收起</button></div>
     <button class="sora-show" type="button" hidden>叫 Sora</button></aside>
     <script type="module" src="/blog/sora-corner/widget.js"></script>"""
-    write("", "文章", "文章", masthead+search+entries(items, True)+
+    write("", "文章", "文章", masthead+search+guide+entries(recent, True)+
           '<button type="button" class="load-more" hidden>显示更多文章</button>'+companion)
     for kind, title, groups in (("projects", "项目", projects), ("tags", "标签", topics)):
         write(kind+"/", title, title, heading(title, len(groups))+collection(groups, kind))
@@ -193,6 +220,6 @@ def build_blog(output, articles, media):
                       "</ul></section>" for year, rows in years.items())
     write("archive/", "归档", "归档", heading("归档", len(items))+archive)
     for item in items:
-        write(post_path(item), item["title"], "文章", article(item, projects[item["project"]], items),
+        write(post_path(item), item["title"], "文章", article(item, projects[item["project"]], items, continuations.get(post_path(item), "")),
               description=item.get("summary", ""))
     (output / "feed.xml").write_bytes(feed(items))

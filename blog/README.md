@@ -48,3 +48,9 @@ git diff --stat -- blog/articles.json
 - `.github/scripts/blog_site.py` 将同一份快照渲染为静态页面与 RSS。路由、公共页面布局和文章视图放在这里。
 - `blog/blog.css` 管理字体、颜色和响应式布局。`blog/blog.js` 增强搜索和分批显示。关闭 JavaScript 时所有文章和分类仍可访问。
 - `blog/manage.py` 只负责本地写作。GitHub Actions 构建网页只依赖 Python 标准库。
+
+## 专题阅读
+
+在文章 front matter 中设置 `series: 模型调用与评测` 和 `part: 1` 即可加入专题。相同专题内的序号必须唯一。构建器生成首页入口、按序阅读页以及篇末的上一篇和下一篇。不同项目的原稿可以加入同一专题。
+
+首页按最近修订或首发日期排列。实质性改写时设置 `updated`，归档仍按首次发表日期排列。

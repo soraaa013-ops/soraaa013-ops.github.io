@@ -161,3 +161,10 @@ article { box-sizing: content-box; padding: clamp(1rem, 4vw, 3rem); }
 @media(max-width:650px) { .sora-corner { width: min(25vw, 110px); } .sora-tools { gap: .15rem; } .sora-tools button { white-space: nowrap; padding: .3rem .4rem; } }
 @media(max-height:520px) { .sora-corner { width: 84px; } }
 @media print { .sora-corner { display: none; } }
+
+.guides { margin: 1.3rem 0 1.65rem; }
+.guides h2, .series-nav h2 { font-size: 1rem; margin: 0 0 .5rem; }
+.guides ul { display: flex; flex-wrap: wrap; list-style: none; gap: .45rem 1.3rem; margin: 0; padding: 0; }
+.guides li { display: flex; align-items: baseline; gap: .45rem; }
+.guides small { color: var(--muted); font: .75rem var(--mono); }
+.series-nav { display: grid; gap: .35rem; margin-bottom: 1.5rem; }

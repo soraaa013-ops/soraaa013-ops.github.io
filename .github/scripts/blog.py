@@ -105,6 +105,12 @@ def compile_blog(source=SOURCE, include_drafts=False):
         articles.append(dict(project=path.parent.name, slug=path.stem, title=("[草稿] " if meta.get("draft") else "") + title,
                              tags=list(dict.fromkeys(tags)), date=published, updated=updated,
                              summary=summary, headings=headings, body=body))
+        if "series" in meta or "part" in meta:
+            name, part = meta.get("series"), meta.get("part")
+            if (not isinstance(name, str) or not name.strip() or "/" in name or "\\" in name
+                    or name.strip() in {".", ".."} or type(part) is not int or part < 1):
+                raise ValueError(f"{path}: expected a series name and positive integer part")
+            articles[-1].update(series=name.strip(), part=part)
     return {"articles": articles, "media": media}
 
 

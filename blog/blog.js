@@ -3,6 +3,7 @@ const form = document.querySelector('.search');
 if (form) {
   form.hidden = false;
   const input = form.elements.q;
+  const guides = document.querySelector('.guides');
   const status = document.querySelector('.result');
   const rows = [...document.querySelectorAll('[data-search]')];
   const normalize = value => value.normalize('NFKC').toLocaleLowerCase();
@@ -21,6 +22,7 @@ if (form) {
       row.hidden = !match || count >= limit;
       if (match) count++;
     });
+    if (guides) guides.hidden = Boolean(query);
     more.hidden = count <= limit;
     status.hidden = !query;
     status.textContent = count ? `找到 ${count} 篇文章` : '没有匹配的文章，试试其他关键词。';
