@@ -2,29 +2,19 @@
 	"Version": 3,
 	"Parameters": [
 		{
-			"Id": "Sleeve",
+			"Id": "Lift",
 			"GroupId": "",
-			"Name": "Sleeve"
+			"Name": "Lift"
 		},
 		{
-			"Id": "Breath",
+			"Id": "Extend",
 			"GroupId": "",
-			"Name": "Breath"
-		},
-		{
-			"Id": "Tilt",
-			"GroupId": "",
-			"Name": "Tilt"
+			"Name": "Extend"
 		},
 		{
 			"Id": "Blink",
 			"GroupId": "",
 			"Name": "Blink"
-		},
-		{
-			"Id": "Ponytail",
-			"GroupId": "",
-			"Name": "Ponytail"
 		},
 		{
 			"Id": "Gaze",
@@ -37,19 +27,39 @@
 			"Name": "Smile"
 		},
 		{
-			"Id": "GuardHand",
+			"Id": "Brows",
 			"GroupId": "",
-			"Name": "GuardHand"
+			"Name": "Brows"
 		},
 		{
-			"Id": "TapHand",
+			"Id": "Breath",
 			"GroupId": "",
-			"Name": "TapHand"
+			"Name": "Breath"
 		},
 		{
-			"Id": "Pose",
+			"Id": "HairFollow",
 			"GroupId": "",
-			"Name": "Gesture"
+			"Name": "HairFollow"
+		},
+		{
+			"Id": "Chin",
+			"GroupId": "",
+			"Name": "Chin"
+		},
+		{
+			"Id": "Cuff",
+			"GroupId": "",
+			"Name": "Cuff"
+		},
+		{
+			"Id": "AimX",
+			"GroupId": "",
+			"Name": "AimX"
+		},
+		{
+			"Id": "AimY",
+			"GroupId": "",
+			"Name": "AimY"
 		}
 	],
 	"ParameterGroups": [],
@@ -61,20 +71,28 @@
 	],
 	"Drawables": [
 		{
-			"Id": "Sleeves",
-			"Name": "Sleeves"
+			"Id": "Body",
+			"Name": "Body"
 		},
 		{
 			"Id": "Face",
 			"Name": "Face"
 		},
 		{
-			"Id": "Guard",
-			"Name": "Guard"
+			"Id": "UpperArm",
+			"Name": "UpperArm"
 		},
 		{
-			"Id": "Reach",
-			"Name": "Reach"
+			"Id": "Forearm",
+			"Name": "Forearm"
+		},
+		{
+			"Id": "Hand",
+			"Name": "Hand"
+		},
+		{
+			"Id": "Point",
+			"Name": "Point"
 		}
 	]
 }

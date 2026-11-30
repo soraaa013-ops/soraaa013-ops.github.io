@@ -1,4 +1,6 @@
 import {createRenderer} from './renderer.js';
+import {motionPlayer, duration} from './motion.js';
+const player=motionPlayer();
 
 const widget = document.querySelector('.sora-corner');
 const stage = widget.querySelector('.sora-stage');
@@ -12,7 +14,7 @@ try { closed = sessionStorage.getItem('sora-corner') === 'closed'; } catch {}
 let render, loading, failed = false, frame = 0, last = 0, clock = 0;
 let look = 0, target = 0, nextBlink = 2.4;
 let action = 'idle', started = 0, lastPoke = -Infinity, pokes = 0, lastBeat = 0;
-let lineTimer, actionTimer, contactTimer, audio;
+let lineTimer, actionTimer, audio, hit=false;
 let outside = false, autoRelease = false, round = 0;
 let contact = {x:.52,y:.45};
 const canvas = stage.querySelector('canvas');
@@ -22,21 +24,22 @@ ripple.className = 'sora-contact';
 ripple.setAttribute('aria-hidden','true');
 stage.append(ripple);
 const clamp = n => Math.max(-1, Math.min(1,n));
-function ease(n) {
-  const t=Math.max(0, Math.min(1,n));
-  return t*t*(3-2*t);
-}
 function setAction(name) {
+  player.start();
   action=name;
   stage.dataset.action=name;
   started=performance.now();
-  const key=name==='guard'||name==='reach'?name:'rest';
-  fallback.src=new URL(key+'.webp',import.meta.url).href;
-  pose();
+  sync();
+}
+function updateFallback() {
+  const gesture=action==='guard' || action==='reach';
+  const key=gesture ? action+(still()?'':'-motion') : 'rest';
+  const url=new URL(key+'.webp',import.meta.url).href;
+  if (fallback.src!==url) fallback.src=url;
 }
 function cancelSequence() {
   clearTimeout(actionTimer);
-  clearTimeout(contactTimer);
+  hit=false;
   ripple.getAnimations().forEach(a=>a.cancel());
 }
 function say(text) {
@@ -46,38 +49,29 @@ function say(text) {
   lineTimer = setTimeout(() => { line.hidden = true; }, 3000);
 }
 
-function pose() {
+function pose(dt=0) {
   const age=(performance.now()-started)/1000;
-  const v={Gaze:look, Breath:Math.sin(clock*2)*.55,
-           Blink:Math.max(0,1-Math.abs(clock-nextBlink)/.13)};
-  if (action==='notice') {
-    v.Gaze=look+(target-look)*ease(age/.14);
-    v.Blink=0;
-  } else if (action==='guard' || action==='reach') {
-    const guard=action==='guard';
-    const duration=guard?1.65:1.05;
-    const inOut=still()?1:ease(age/(guard ? .14 : .09))*(1-ease((age-duration+.14)/.14));
-    v.Pose=(guard?-1:1)*inOut;
-    if (guard) v.GuardHand=still()?.7:ease(age/.38)*(1-ease((age-.85)/.5));
-    else v.TapHand=still()?1:ease((age-.10)/.16)*(1-ease((age-.38)/.32));
-  } else if (action==='smile') {
-    v.Smile=still()?1:ease(age/.16)*(1-ease((age-1.3)/.5));
-    v.Blink=Math.max(v.Blink,v.Smile*.24);
-  } else if (action==='beat') {
-    const beat=Math.cos(age*2*Math.PI/.42);
-    v.Sleeve=still()?.65:Math.sin(Math.PI*Math.min(1,age/1.65))**2*beat;
+  const blink=Math.max(0,1-Math.abs(clock-nextBlink)/.13);
+  const values=player.step(action,age,clock,action==='notice'?target:look,blink,dt,still(),contact);
+  render?.(values);
+  if(action==='reach' && !hit && values.Extend>.89) {
+    hit=true;
+    ripple.style.left=contact.x*100+'%';
+    ripple.style.top=contact.y*100+'%';
+    if (!still()) ripple.animate([
+      {opacity:.95,transform:'translate(-50%,-50%) scale(.3)'},
+      {opacity:0,transform:'translate(-50%,-50%) scale(2.5)'}
+    ],{duration:380});
   }
-  for (const id in v) v[id]=clamp(v[id]);
-  render?.(v);
 }
 
 function tick(now) {
-  if (!last || now-last>=32) {
+  if (!last || now-last >= (action==='idle' ? 32 : 14)) {
     const dt = last ? Math.min(now-last,90)/1000 : 0;
     clock += dt; last = now;
     if (clock>nextBlink+.16) nextBlink=clock+2.7+Math.random()*2;
     look += (target-look)*(1-Math.exp(-dt*6));
-    pose();
+    pose(dt);
   }
   frame=requestAnimationFrame(tick);
 }
@@ -87,9 +81,9 @@ function still() {
 function sync() {
   cancelAnimationFrame(frame); last=0;
   if (closed || document.hidden) return;
-  if (!render) return;
+  if (!render) updateFallback();
   pose();
-  if (!still()) frame=requestAnimationFrame(tick);
+  if (!still() && (render || action==='reach')) frame=requestAnimationFrame(tick);
 }
 async function load() {
   if (render || loading || failed) return;
@@ -108,6 +102,7 @@ canvas.addEventListener('webglcontextlost', event => {
   cancelAnimationFrame(frame);
   render=null;
   stage.classList.remove('is-live');
+  updateFallback();
 });
 canvas.addEventListener('webglcontextrestored', () => { failed=false; load(); });
 function visibility() {
@@ -133,18 +128,10 @@ function tapBack() {
   setAction('reach');
   line.hidden=true;
   round++;
-  contactTimer=setTimeout(()=>{
-    ripple.style.left=contact.x*100+'%';
-    ripple.style.top=contact.y*100+'%';
-    if (!still()) ripple.animate([
-      {opacity:.95,transform:'translate(-50%,-50%) scale(.3)'},
-      {opacity:0,transform:'translate(-50%,-50%) scale(2.5)'}
-    ],{duration:380});
-  },240);
   actionTimer=setTimeout(()=>{
     setAction('waiting');
     if (outside || autoRelease) finishRound();
-  },1050);
+  },duration.reach*1000);
 }
 
 stage.addEventListener('pointerleave',()=>{outside=true;finishRound();});
@@ -169,7 +156,7 @@ stage.addEventListener('click',event=>{
   } else if (pokes===2) {
     setAction('guard');
     say(contact.y<.43?'……这个结，我早上打了两次。':'袖口给你看。发带归我。');
-    actionTimer=setTimeout(()=>setAction('idle'),1650);
+    actionTimer=setTimeout(()=>setAction('idle'),duration.guard*1000);
   } else {
     pokes=0;
     tapBack();
