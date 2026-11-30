@@ -1,4 +1,26 @@
 [
-  {"id":"constellation-pan","title":"若能化作星座","version":"压低右侧吉他","speed":1,"duration":24,"file":"samples/constellation-pan.wav"},
-  {"id":"constellation-synth","title":"若能化作星座","version":"键盘、贝斯与鼓","speed":0.6,"duration":40,"file":"samples/constellation-synth.wav"}
+  {
+    "id": "constellation-pan",
+    "title": "若能化作星座",
+    "version": "压低右侧吉他",
+    "speed": 1,
+    "duration": 24,
+    "file": "samples/constellation-pan.wav"
+  },
+  {
+    "id": "constellation-synth",
+    "title": "若能化作星座",
+    "version": "合成乐队 · 鼓组、拨弦贝斯与双键盘 · 片段",
+    "speed": 0.6,
+    "duration": 40,
+    "file": "samples/constellation-ensemble-preview.wav"
+  },
+  {
+    "id": "constellation-ensemble-full",
+    "title": "若能化作星座",
+    "version": "合成乐队 · 鼓组、拨弦贝斯与双键盘 · 完整版",
+    "speed": 0.6,
+    "duration": 429,
+    "file": "samples/constellation-ensemble-0.6.mp3"
+  }
 ]

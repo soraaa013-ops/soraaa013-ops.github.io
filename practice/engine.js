@@ -73,53 +73,6 @@ function stretch(channels,speed) {
   }
   return out;
 }
-function chordAt(channels,start,end) {
-  const re=new Float64Array(N), im=new Float64Array(N),notes=new Float64Array(12);
-  for(let t=start;t<end;t+=N) {
-    const count=Math.min(N,end-t);
-    for(let i=0;i<N;i++) re[i]=i<count?(channels[0][t+i]+channels.at(-1)[t+i])*.5*windowFn[i]:0;
-    im.fill(0); fft(re,im);
-    let prior=0,peak=0;
-    for(let k=5;k<190;k++) {
-      const next=Math.hypot(re[k],im[k]);
-      if(peak>prior && peak>=next) {
-        const hz=(k-1)*rate/N;
-        const pc=Math.round(69+12*Math.log2(hz/440))%12;
-        notes[pc]+=peak;
-      }
-      prior=peak;peak=next;
-    }
-  }
-  let best=0,chord=null;
-  for(let root=0;root<12;root++) for(const third of [3,4]) {
-    const score=notes[root]+notes[(root+third)%12]+.85*notes[(root+7)%12];
-    if(score>best){best=score;chord=[root,third];}
-  }
-  return chord;
-}
-function synthesize(channels,bpm,offset,speed) {
-  const len=channels[0].length, beat=rate*60/bpm, first=Math.round(offset*rate);
-  const out=new Float32Array(Math.round(len/speed));
-  const wave=(midi,t)=>Math.sin(tau*440*2**((midi-69)/12)*t);
-  let noise=1337;
-  for(let n=0;first+n*beat<len;n+=2) {
-    const start=Math.round(first+n*beat),end=Math.min(len,Math.round(first+(n+2)*beat));
-    const chord=chordAt(channels,start,end);
-    if(!chord) continue;
-    const [root,third]=chord;
-    for(let i=Math.round(start/speed);i<Math.min(out.length,Math.round(end/speed));i++) {
-      const t=(i-start/speed)/rate,beatSec=beat/rate/speed;
-      const bt=Math.max(0,t)%beatSec, snare=t>=beatSec;
-      noise=(Math.imul(1664525,noise)+1013904223)>>>0;
-      const hiss=noise/2147483648-1;
-      const keys=(wave(60+root,t)+wave(60+root+third,t)+wave(60+root+7,t))*.09*Math.exp(-2*t)*Math.min(1,Math.max(0,t)*150);
-      const bass=.23*wave(36+root,bt)*Math.exp(-4*bt)*Math.min(1,bt*150);
-      const drum=snare?hiss*.22*Math.exp(-24*bt):.32*Math.sin(tau*(52*bt+.85*(1-Math.exp(-30*bt))))*Math.exp(-14*bt);
-      out[i]=(keys+bass+drum)*Math.min(1,(end/speed-i)/100);
-    }
-  }
-  return [out];
-}
 function encode(channels) {
   const count=channels.length,len=channels[0].length,bytes=len*count*2;
   const buf=new ArrayBuffer(44+bytes),d=new DataView(buf);
@@ -131,10 +84,11 @@ function encode(channels) {
   for(let i=0;i<len;i++)for(let c=0;c<count;c++)d.setInt16(44+2*(i*count+c),Math.round(32767*Math.max(-1,Math.min(1,channels[c][i]))),true);
   return buf;
 }
-self.onmessage=({data})=>{
+importScripts("ensemble.js");
+self.onmessage=async ({data})=>{
   try {
     const {channels,mode,side,amount,bpm,offset,speed,removed}=data;
-    const audio=mode==='pan'?stretch(suppress(channels,side,amount,removed),speed):synthesize(channels,bpm,offset,speed);
+    const audio=mode==='pan'?stretch(suppress(channels,side,amount,removed),speed):await synthesize(channels,bpm,offset,speed);
     const wav=encode(audio);self.postMessage({wav},[wav]);
   }catch(e){self.postMessage({error:e.message});}
 };
