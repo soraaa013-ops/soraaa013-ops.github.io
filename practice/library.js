@@ -21,9 +21,14 @@ function render(){
     const actions=node('div','','actions'),download=node('a','下载音频');
     download.href=player.src;download.download=r.title+'-'+(r.version||'伴奏')+'-'+r.speed+'x.'+r.file.split('.').pop();
     actions.append(download);
+    if(r.midi){
+      const score=node('a','下载可编辑 MIDI');
+      score.href=r.midi;score.download=r.title+'-音频转录草稿.mid';actions.append(score);
+    }
     card.append(player,actions);list.append(card);
   }
 }
+el('search').value=new URLSearchParams(location.search).get('q')||'';
 el('search').oninput=render;
 document.addEventListener('play',event=>{
   for(const audio of document.querySelectorAll('audio'))if(audio!==event.target)audio.pause();
