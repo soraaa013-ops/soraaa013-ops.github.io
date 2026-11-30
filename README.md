@@ -12,4 +12,4 @@ python3 .github/scripts/build_showcase.py "$preview_dir/site"
 python3 -m http.server 8000 --directory "$preview_dir/site"
 ```
 
-伴奏库位于 `/practice/`。访客可以搜索、播放和下载。管理者点击「管理曲库」，输入仅授权本仓库且具备 Contents 读写权限的 GitHub fine-grained token，可新增、编辑、替换音频和删除记录。页面只在内存中使用令牌，刷新或关闭页面后需重新输入。每次保存将曲目目录和音频文件一起提交，沿用现有 Pages 发布流程。公开页面移除文件后，Git 仓库历史仍保留旧版本。
+伴奏库位于 `/practice/`，供访客搜索、试听和下载。后台直接维护 [曲目目录](practice/library.json) 和 `practice/` 下的音频文件。新增时使用唯一的 `id`，填写曲名、版本、倍速、时长（秒）以及音频相对路径。修改或替换时保留原 ID；删除时移除对应记录。通过现有 Pages 流程发布目录和音频变更。

@@ -1,23 +1,9 @@
 <!doctype html>
 <html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="theme-color" content="#f7f5ef"><title>伴奏库 · Sora</title><link rel="stylesheet" href="library.css"></head>
 <body><main>
-<nav><a href="/">← Sora 的主页</a><button id="account">管理曲库</button></nav>
-<header><h1>伴奏库</h1><button id="add" class="primary">＋ 新增伴奏</button></header>
+<nav><a href="/">← Sora 的主页</a></nav>
+<header><h1>伴奏库</h1></header>
 <label for="search">搜索曲库</label><input type="search" id="search" placeholder="搜索曲名或版本">
 <p id="status" role="status"></p><p id="count"></p><div id="list"></div>
 </main>
-<dialog id="auth" aria-labelledby="auth-title"><form id="login">
-<h2 id="auth-title">管理公开曲库</h2><p>使用仅授权给主页仓库、具有 Contents 读写权限的 GitHub 细粒度令牌。令牌仅在当前页面内存中使用。</p><a href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noreferrer">在 GitHub 创建令牌 ↗</a>
-<label>GitHub 令牌<input required type="password" id="token" autocomplete="off" spellcheck="false"></label><p role="alert" class="error"></p>
-<footer><button type="button" data-close>取消</button><button class="primary">进入管理</button></footer>
-</form></dialog>
-<dialog id="editor" aria-labelledby="edit-title"><form id="edit">
-<h2 id="edit-title">新增伴奏</h2><label>曲名<input id="title" required maxlength="120"></label>
-<label>版本说明<input id="version" maxlength="160" placeholder="例如：专辑版 · 去主音吉他"></label>
-<label>速度（倍）<input id="speed" required type="number" min="0.1" max="4" step="0.01" value="1" inputmode="decimal"></label>
-<label><span id="file-label">音频文件</span><input type="file" id="file" accept="audio/*,.mp3,.wav,.m4a,.aac,.flac,.ogg,.opus"></label>
-<small>单个文件最多 25 MB，保存后可在主页公开试听和下载。</small><p role="alert" class="error"></p>
-<footer><button type="button" data-close>取消</button><button class="primary">保存到曲库</button></footer>
-</form></dialog>
-<dialog id="confirm" aria-labelledby="confirm-title"><form id="remove"><h2 id="confirm-title">删除这条伴奏？</h2><p id="target"></p><p role="alert" class="error"></p><footer><button type="button" data-close>取消</button><button class="danger">确认删除</button></footer></form></dialog>
 <script type="module" src="library.js"></script></body></html>
