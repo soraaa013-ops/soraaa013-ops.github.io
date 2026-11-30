@@ -1,0 +1,14 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>伴奏练习室 · Sora</title><link rel="stylesheet" href="style.css"></head><body><main>
+<a href="/">← Sora 的主页</a>
+<h1>伴奏练习室</h1><p>选择原曲，在本机生成一份可以跟弹的 WAV。</p>
+<section><h2>原曲</h2><label>音频文件 <input id="file" type="file" accept="audio/*,.wav,.mp3,.m4a,.flac,.ogg"></label>
+<audio id="original" controls hidden aria-label="原曲试听"></audio></section>
+<section><h2>制作伴奏</h2><div class="grid">
+<label>伴奏方式<select id="mode"><option value="pan">原声 · 按声像压低吉他</option><option value="synth">合成器 · 和弦、贝斯与鼓</option></select></label>
+<label>练习速度<select id="speed"><option>1.0</option><option>0.9</option><option>0.8</option><option>0.7</option><option>0.6</option></select></label></div>
+<div id="pan"><p>先戴耳机听原曲，选择目标吉他更响的一侧。该侧的其他乐器也可能变轻。两把琴同居中央时效果有限。</p><div class="grid"><label>吉他位置<select id="side"><option value="right">右侧</option><option value="left">左侧</option></select></label><label>压低程度<select id="amount"><option value="1">最大</option><option value="0.75">较强</option><option value="0.5">适中</option></select></label></div></div>
+<div id="synth" hidden><p>按原曲速度每两拍估算一个大、小三和弦，用键盘、贝斯和鼓重新演奏。适合速度稳定的 4/4 拍歌曲。</p><div class="grid"><label>原曲 BPM<input id="bpm" type="number" min="40" max="240" value="120"></label><label>第一拍位置（秒）<input id="offset" type="number" min="0" value="0" step="0.01"></label></div></div>
+<label class="check" id="removedLabel"><input id="removed" type="checkbox"> 单独听被压低的声音，检查是否选对吉他</label>
+<button id="make" disabled>生成伴奏</button><p id="status" role="status">等待选择原曲。</p>
+<audio id="result" controls hidden aria-label="伴奏试听"></audio><a id="save" hidden>下载 WAV</a></section>
+</main><script src="app.js"></script></body></html>

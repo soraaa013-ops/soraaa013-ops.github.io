@@ -27,5 +27,5 @@ for filename in ("gallery.css", "gallery.js"):
 shutil.copyfile(source / "index.html", gallery / "index.html")
 for filename in ("index.html", "styles.css", "script.js", ".nojekyll"):
     shutil.copyfile(root / filename, output / filename)
-for folder in ("assets", "sora/live"):
+for folder in ("assets", "sora/live", "practice"):
     shutil.copytree(root / folder, output / folder)
