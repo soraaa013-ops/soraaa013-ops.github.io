@@ -57,3 +57,12 @@ el('make').onclick=async()=>{
     worker.postMessage({channels,mode,speed,bpm,offset,removed,side:el('side').value,amount:Number(el('amount').value)},channels.map(c=>c.buffer));
   }catch(e){finish(e.name==='EncodingError'?'浏览器无法解码此文件，请尝试 WAV 或 MP3。':e.message);}
 };
+
+// Switching versions should never layer two soundtracks.
+document.addEventListener('play',event=>{
+  if(event.target instanceof HTMLAudioElement){
+    for(const audio of document.querySelectorAll('audio')){
+      if(audio!==event.target) audio.pause();
+    }
+  }
+},true);

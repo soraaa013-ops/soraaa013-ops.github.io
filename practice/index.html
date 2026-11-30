@@ -1,6 +1,24 @@
 <!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>伴奏练习室 · Sora</title><link rel="stylesheet" href="style.css"></head><body><main>
 <a href="/">← Sora 的主页</a>
 <h1>伴奏练习室</h1><p>选择原曲，在本机生成一份可以跟弹的 WAV。</p>
+<section id="constellation" aria-labelledby="sample-title">
+  <h2 id="sample-title">若能化作星座 · 伴奏试听</h2>
+  <p>选自原曲 2:45–3:09，可对照试听同一段的两种处理效果。</p>
+  <div class="samples">
+    <article>
+      <h3>原声 · 压低右侧吉他</h3>
+      <p>1.0 倍 · 24 秒</p>
+      <audio controls preload="metadata" src="samples/constellation-pan.wav" aria-label="试听原声伴奏"></audio>
+      <a href="samples/constellation-pan.wav" download="若能化作星座-右侧吉他压低-1.0x-片段.wav" aria-label="下载原声伴奏 WAV">下载 WAV</a>
+    </article>
+    <article>
+      <h3>合成器 · 键盘、贝斯与鼓</h3>
+      <p>0.6 倍 · 40 秒</p>
+      <audio controls preload="metadata" src="samples/constellation-synth.wav" aria-label="试听合成器伴奏"></audio>
+      <a href="samples/constellation-synth.wav" download="若能化作星座-合成器-0.6x-片段.wav" aria-label="下载合成器伴奏 WAV">下载 WAV</a>
+    </article>
+  </div>
+</section>
 <section><h2>原曲</h2><label>音频文件 <input id="file" type="file" accept="audio/*,.wav,.mp3,.m4a,.flac,.ogg"></label>
 <audio id="original" controls hidden aria-label="原曲试听"></audio></section>
 <section><h2>制作伴奏</h2><div class="grid">
