@@ -3,27 +3,31 @@ const header = document.querySelector(".site-header");
 const updateHeader = () => header.classList.toggle("scrolled", window.scrollY > 16);
 window.addEventListener("scroll", updateHeader, { passive: true }); updateHeader();
 
-const hero = document.querySelector(".hero");
-const portrait = hero.querySelector(".live-portrait");
-const clampGaze = (value) => Math.max(-1, Math.min(1, value));
+const portraitLink = document.querySelector("#show-portrait");
+const dialog = document.querySelector("#portrait-dialog");
+const stage = document.querySelector("#portrait-stage");
 
-function sendGaze(x, y) {
-  if (window.location.origin === "null") return;
-  portrait.contentWindow?.postMessage({ type: "sora:gaze", x, y }, window.location.origin);
-}
-
-hero.addEventListener("pointermove", (event) => {
-  if (event.pointerType === "touch") return;
-  const bounds = portrait.getBoundingClientRect();
-  if (!bounds.width || !bounds.height) return;
-  sendGaze(
-    clampGaze(((event.clientX - bounds.left) / bounds.width) * 2 - 1),
-    clampGaze(((event.clientY - bounds.top) / bounds.height) * 2 - 1)
-  );
-}, { passive: true });
-
-hero.addEventListener("pointerleave", () => {
-  sendGaze(0, 0);
+portraitLink.addEventListener("click", (event) => {
+  if (!dialog.showModal || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+  event.preventDefault();
+  const frame = document.createElement("iframe");
+  frame.src = portraitLink.href;
+  frame.title = "Sora 的互动立绘";
+  stage.replaceChildren(frame);
+  dialog.showModal();
+});
+dialog.querySelector("button").addEventListener("click", () => dialog.close());
+dialog.addEventListener("click", (event) => {
+  if (event.target === dialog) {
+    const bounds = dialog.getBoundingClientRect();
+    if (event.clientX < bounds.left || event.clientX > bounds.right ||
+        event.clientY < bounds.top || event.clientY > bounds.bottom) dialog.close();
+  }
+});
+dialog.addEventListener("close", () => {
+  if (dialog.open) return;
+  stage.replaceChildren();
+  portraitLink.focus({ preventScroll: true });
 });
 
 const sectionLinks = [...header.querySelectorAll('nav a[href^="#"]')];
