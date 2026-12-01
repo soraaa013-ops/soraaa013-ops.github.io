@@ -29,15 +29,15 @@ nav a:hover, nav a[aria-current], .portrait-links a:hover, footer a:hover { text
 .skip-link { position: fixed; z-index: 10; top: 0; left: 8px; padding: 8px 16px; transform: translateY(-120%); background: white; }
 .skip-link:focus { transform: none; }
 :focus-visible { outline: 3px solid #ad6938; outline-offset: 3px; }
-.hero { position: relative; isolation: isolate; display: grid; align-items: center; overflow: hidden; color: #fff9ec; background: #2b2928; }
+.hero { position: relative; isolation: isolate; display: grid; align-items: center; overflow: hidden; color: var(--ink); background: #fcf5ee; }
 .cover-art, .hero-copy { grid-area: 1 / 1; }
 .cover-art img { display: block; width: 100%; height: auto; }
 .hero-copy { z-index: 1; justify-self: start; padding-inline: clamp(24px, 5vw, 76px); }
 h1 { font: italic 500 clamp(5rem, 9vw, 8rem)/1 var(--serif); letter-spacing: -.07em; margin: 0 0 .17em -.04em; }
-h1 span { color: var(--amber); }
+h1 span { color: #ae544b; }
 .button { display: inline-flex; align-items: center; justify-content: space-between; gap: 1em; min-height: 44px; font-weight: 600; font-size: .9rem; text-decoration: none; }
-.button.primary { padding: 7px 17px; background: #fff5df; border-radius: 3px; color: #1e3544; }
-.button.primary:hover { background: var(--amber); }
+.button.primary { padding: 7px 17px; background: var(--ink); border-radius: 3px; color: var(--paper); }
+.button.primary:hover { background: var(--sea); }
 .button.text:hover { text-decoration: underline; }
 .cover-caption { display: flex; align-items: center; justify-content: flex-end; gap: 8px; border-bottom: 1px solid var(--line); min-height: 55px; }
 .portrait-links { gap: 18px; }
@@ -74,7 +74,6 @@ footer a { margin-left: auto; }
   .hero-copy { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 16px 0 6px; flex-wrap: wrap; }
   h1 { font-size: clamp(3rem, 13vw, 4.25rem); margin: 0; }
   .actions { gap: 14px; }
-  .button.primary { background: var(--ink); color: var(--paper); }
   .cover-caption { min-height: 44px; }
   .portrait-links a { font-size: .82rem; }
   .portrait-links { gap: 11px; }
