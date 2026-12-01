@@ -50,9 +50,13 @@ if (form) {
       event.preventDefault();
       input.focus();
     } else if (event.key === 'Escape' && document.activeElement === input) {
-      input.value = '';
-      filter(true);
-      input.blur();
+      if (input.value) {
+        input.value = '';
+        limit = pageSize;
+        filter(true);
+      } else {
+        input.blur();
+      }
     }
   });
 }

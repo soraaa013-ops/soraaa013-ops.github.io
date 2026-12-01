@@ -25,3 +25,20 @@ hero.addEventListener("pointermove", (event) => {
 hero.addEventListener("pointerleave", () => {
   sendGaze(0, 0);
 });
+
+const sectionLinks = [...header.querySelectorAll('nav a[href^="#"]')];
+function markCurrentSection() {
+  const readingLine = header.getBoundingClientRect().bottom + window.innerHeight * 0.25;
+  let current;
+  for (const link of sectionLinks) {
+    const bounds = document.querySelector(link.hash).getBoundingClientRect();
+    if (bounds.top <= readingLine && bounds.bottom > readingLine) current = link;
+  }
+  for (const link of sectionLinks) {
+    if (link === current) link.setAttribute("aria-current", "location");
+    else link.removeAttribute("aria-current");
+  }
+}
+window.addEventListener("scroll", markCurrentSection, { passive: true });
+window.addEventListener("resize", markCurrentSection);
+markCurrentSection();

@@ -83,17 +83,17 @@ footer { display: flex; justify-content: space-between; padding: 1rem 0 2rem; bo
 
 /* The atmosphere belongs to the viewport, while reading surfaces move with the page. */
 :root {
-  --paper: #f6f7fa; --ink: #18283b; --link: #245a7d; --muted: #4b5c70;
-  --mist: #80cfc6; --iris: #9c99df; --horizon: #b2d6eb;
-  --surface: rgb(252 254 255 / .79); --glass: rgb(250 253 255 / .62);
-  --title-start: #173f54; --title-mid: #2c516b; --title-end: #615686;
+  --paper: #faf9f5; --ink: #241f1b; --link: #99432d; --muted: #615c54;
+  --mist: #e4dcca; --iris: #ebcdbd; --horizon: #f0e7db;
+  --surface: rgb(255 253 249 / .79); --glass: rgb(250 249 245 / .62);
+  --title-start: #25221e; --title-mid: #49382f; --title-end: #784935;
 }
 @media(prefers-color-scheme: dark) {
   :root {
-    --paper: #0e1522; --ink: #e7eff8; --link: #99dacf; --muted: #b5c2d4;
-    --mist: #155958; --iris: #483d76; --horizon: #184569;
-    --surface: rgb(18 28 44 / .83); --glass: rgb(19 30 48 / .65);
-    --title-start: #cff8f2; --title-mid: #d6e5ff; --title-end: #d3bffb;
+    --paper: #201e1b; --ink: #f7f3e9; --link: #ecaa90; --muted: #c3bdb0;
+    --mist: #463a30; --iris: #594238; --horizon: #403b31;
+    --surface: rgb(40 37 32 / .83); --glass: rgb(37 34 29 / .65);
+    --title-start: #faf9f5; --title-mid: #eddcca; --title-end: #efbd9e;
   }
 }
 body { isolation: isolate; }
@@ -142,3 +142,5 @@ article { box-sizing: content-box; padding: clamp(1rem, 4vw, 3rem); }
 .guides li { display: flex; align-items: baseline; gap: .45rem; }
 .guides small { color: var(--muted); font: .75rem var(--mono); }
 .series-nav { display: grid; gap: .35rem; margin-bottom: 1.5rem; }
+
+.index-heading h1, article h1 { font-family: Georgia, "Songti SC", "Noto Serif CJK SC", serif; }

@@ -3,8 +3,8 @@
 }
 body {
   margin: 0;
-  color: #26304c;
-  background: #f5f6fb;
+  color: #24211d;
+  background: #faf9f5;
   font:
     16px/1.6 system-ui,
     sans-serif;
@@ -36,7 +36,7 @@ a:hover {
   display: grid;
   grid-template-columns: minmax(190px, 1fr) 1.1fr;
   align-items: center;
-  background: #e8eafa;
+  background: #ece6da;
   overflow: hidden;
   border-radius: 4px;
 }
@@ -64,7 +64,7 @@ h1 span {
 }
 p {
   max-width: 27em;
-  color: #4a536c;
+  color: #5e574d;
 }
 dl {
   display: grid;
@@ -76,7 +76,7 @@ dd {
   margin: 0;
 }
 dt {
-  color: #505971;
+  color: #625a50;
 }
 nav {
   display: flex;
@@ -96,7 +96,7 @@ nav button {
   padding: 7px 14px;
 }
 nav button[aria-pressed="true"] {
-  background: #303c64;
+  background: #312d27;
   color: white;
 }
 #works {
@@ -116,7 +116,7 @@ nav button[aria-pressed="true"] {
   aspect-ratio: 4/5;
   object-fit: cover;
   object-position: 50% 30%;
-  background: #e4e8f2;
+  background: #e8e6dc;
 }
 .work span {
   display: block;
@@ -125,20 +125,20 @@ nav button[aria-pressed="true"] {
 }
 .work small {
   font: 11px monospace;
-  color: #616b8b;
+  color: #686053;
   margin-right: 8px;
 }
 dialog {
   border: 0;
   border-radius: 8px;
-  background: #171e32;
+  background: #24211e;
   color: white;
   padding: 0;
   max-width: 95vw;
   max-height: 95dvh;
 }
 dialog::backdrop {
-  background: #111827dc;
+  background: #1c1916dc;
 }
 dialog img {
   display: block;
@@ -155,7 +155,7 @@ dialog footer {
   padding: 4px 12px;
 }
 dialog button {
-  background: #293451;
+  background: #484038;
   color: white;
   border-radius: 30px;
   min-width: 42px;
@@ -168,7 +168,7 @@ dialog button {
   font-size: 23px;
 }
 :focus-visible {
-  outline: 3px solid #2582e0;
+  outline: 3px solid #a34b32;
   outline-offset: 2px;
 }
 @media (max-width: 620px) {

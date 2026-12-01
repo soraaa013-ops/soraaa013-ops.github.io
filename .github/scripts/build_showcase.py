@@ -38,7 +38,7 @@ for filename in ("gallery.css", "gallery.js"):
 shutil.copyfile(source / "index.html", gallery / "index.html")
 for filename in ("index.html", "styles.css", "script.js", ".nojekyll"):
     shutil.copyfile(root / filename, output / filename)
-for folder in ("assets", "sora/live", "practice"):
+for folder in ("assets", "sora/live", "practice", "design-library"):
     shutil.copytree(root / folder, output / folder)
 
 # Local builds use the editable originals. Pages uses the published HTML snapshot.

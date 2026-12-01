@@ -7,9 +7,9 @@ main{display:grid;grid-template-rows:minmax(0,1fr) auto;justify-items:center;ali
 .stage.ready canvas{opacity:1}
 .stage.ready img{opacity:0}
 nav{display:flex;align-items:center;justify-content:center;gap:6px;padding:2px 6px}
-button{background:rgba(252,252,255,.88);color:#364b67;border:1px solid rgba(64,88,121,.22);width:31px;height:31px;border-radius:50%;display:grid;place-items:center;cursor:pointer;touch-action:manipulation}
-button:hover,button:focus-visible{background:#deedff;border-color:#7197bc}
-button:focus-visible{outline:2px solid #3a6590;outline-offset:1px}
+button{background:rgba(250,249,245,.88);color:#4a3930;border:1px solid rgba(84,64,49,.22);width:31px;height:31px;border-radius:50%;display:grid;place-items:center;cursor:pointer;touch-action:manipulation}
+button:hover,button:focus-visible{background:#efe5d8;border-color:#ba795b}
+button:focus-visible{outline:2px solid #99432d;outline-offset:1px}
 button svg{width:16px;height:16px;stroke:currentColor;fill:none;stroke-width:1.6;stroke-linejoin:round;stroke-linecap:round}
 .play-icon,button[aria-pressed=true] .pause-icon{display:none}
 button[aria-pressed=true] .play-icon{display:inline}

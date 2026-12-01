@@ -49,7 +49,7 @@ for (const style of styles) {
     const url = new URL(location.href);
     if (style === "全部") url.searchParams.delete("style");
     else url.searchParams.set("style", style);
-    history.replaceState(null, "", url);
+    if (url.href !== location.href) history.pushState(null, "", url);
     filter(style);
   };
   filters.append(button);
@@ -61,5 +61,10 @@ dialog.addEventListener("keydown", (event) => {
   if (event.key === "ArrowLeft") show(current - 1);
   if (event.key === "ArrowRight") show(current + 1);
 });
-const initialStyle = new URLSearchParams(location.search).get("style");
-filter(styles.includes(initialStyle) ? initialStyle : "全部");
+function restoreFilter() {
+  if (dialog.open) dialog.close();
+  const style = new URLSearchParams(location.search).get("style");
+  filter(styles.includes(style) ? style : "全部");
+}
+window.addEventListener("popstate", restoreFilter);
+restoreFilter();

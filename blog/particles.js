@@ -25,7 +25,7 @@ function mountBackdrop() {
 
   function draw(dt) {
     ctx.clearRect(0, 0, width, height);
-    ctx.strokeStyle = theme.matches ? '#9cd7ff' : '#486789';
+    ctx.strokeStyle = theme.matches ? '#dfb49a' : '#906858';
     ctx.lineWidth = .85;
     for (const p of points) {
       p.x += dt * p.vx;
@@ -53,7 +53,7 @@ function mountBackdrop() {
       lines.length=0;
     }
     ctx.globalAlpha = .68;
-    ctx.fillStyle = theme.matches ? '#cce9ff' : '#365a79';
+    ctx.fillStyle = theme.matches ? '#ecceba' : '#765246';
     ctx.beginPath();
     for (const p of points) {
       ctx.moveTo(p.x+p.size,p.y);

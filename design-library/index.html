@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>界面审美库 · Claude</title>
+<style>
+:root {
+  --paper:#faf9f5; --ink:#141413; --line:#d5d1c6; --wash:#e8e6dc;
+  --accent:#d97757; --action:#99432d; --muted:#625f56;
+  color-scheme:light; font:16px/1.65 system-ui,sans-serif; color:var(--ink); background:var(--paper)
+}
+*{box-sizing:border-box}
+body{max-width:60rem;margin:auto;padding:clamp(1.3rem,5vw,4rem)}
+header{padding-bottom:1.5rem;border-bottom:1px solid var(--line)}
+h1,h2,h3{font-family:Georgia,"Songti SC","Noto Serif CJK SC",serif;font-weight:500;line-height:1.25}
+h1{font-size:clamp(2.5rem,8vw,5rem);margin:.25em 0}
+h2{font-size:1.8rem;margin:1.5em 0 .5em}
+p{max-width:44em}
+small,footer{color:var(--muted)}
+nav{display:flex;gap:.35rem;flex-wrap:wrap;margin:2rem 0}
+button,summary{cursor:pointer}
+button{font:inherit;color:inherit;background:transparent;border:1px solid var(--line);border-radius:.6rem;padding:.55rem 1rem}
+button:hover,summary:hover{background:var(--wash)}
+button[aria-pressed=true]{background:var(--ink);color:var(--paper)}
+:focus-visible{outline:3px solid var(--action);outline-offset:3px}
+.palette{display:grid;grid-template-columns:repeat(auto-fit,minmax(8rem,1fr));gap:1rem;list-style:none;padding:0}
+.palette i{display:block;height:4rem;border-radius:.6rem;border:1px solid var(--line);background:var(--chip)}
+code{font-size:.86em;color:var(--muted)}
+details{padding:.8rem 0;border-bottom:1px solid var(--line)}
+summary{padding:.4rem;border-radius:.4rem}
+footer{margin-top:3rem;border-top:1px solid var(--line);padding-top:1rem}
+a{color:var(--action);text-underline-offset:.18em}
+</style>
+<header><small>界面审美库 / 产品研究</small><h1 lang="en">Claude</h1><p>如何让内容先被读到，让下一步操作容易找到。</p></header>
+<nav aria-label="选择样本章节">
+<button data-target="visual" aria-pressed="true" aria-controls="visual">视觉语言</button>
+<button data-target="interaction" aria-pressed="false" aria-controls="interaction">交互样本</button>
+<button data-target="application" aria-pressed="false" aria-controls="application">项目应用</button>
+</nav>
+<main>
+<section id="visual"><h2>纸面、墨色与陶土橙</h2><p>Anthropic 的品牌资料给出了下列四种颜色。本库用纸白承载长内容，用墨色标记当前选项；陶土橙用于色块，正文链接另用较深的棕红色。</p>
+<ul class="palette">
+<li><i style="--chip:#faf9f5"></i>纸白<br><code>#FAF9F5</code></li>
+<li><i style="--chip:#141413"></i>墨色<br><code>#141413</code></li>
+<li><i style="--chip:#e8e6dc"></i>暖灰<br><code>#E8E6DC</code></li>
+<li><i style="--chip:#d97757"></i>陶土橙<br><code>#D97757</code></li></ul>
+<h2>标题与操作分工</h2><p>本库的中文适配用宋体类字体展示篇名，用系统无衬线字体呈现按钮与正文。数字、路径和色值保留易于比对的字形。工具页优先给输入、读数和结果留空间。</p></section>
+<section id="interaction" hidden><h2>先选范围，再看细节</h2><p>Claude 定价页先选个人、组织或 API，再比较同类方案。上方三个章节按钮演示同一模式：激活后原位切换，键盘焦点留在触发按钮。</p>
+<details><summary>项目列表里的次要操作</summary><p>Claude 的项目管理把收藏放在列表操作菜单，同时在项目详情提供直接入口。映射到工具页时，可将低频设置收进折叠区，当前任务的开始、停止或返回保持可见。</p></details>
+<details><summary>从任务过程切到结果</summary><p>产品概览的案例提供对话与结果两种视角。应用到查询工具时，保留筛选条件，在同一区域更新结果，空结果给出清除条件的入口。</p></details></section>
+<section id="application" hidden><h2>在不同界面中落地</h2>
+<details open><summary>内容与画集</summary><p>介绍页用窄正文列；画集把宽度留给原画。返回列表时恢复到刚浏览的位置，避免从头寻找作品。</p></details>
+<details><summary>节拍器与练习工具</summary><p>速度和播放状态放在视觉中心，启动与停止共用固定位置。把节拍信号色留给正在发生的拍点。</p></details>
+<details><summary>宿主插件与桌宠</summary><p>插件沿用宿主主题和键盘约定，桌宠保持透明舞台。优先统一设置面板、操作反馈和焦点返回。</p></details></section>
+</main>
+<footer><strong>研究来源</strong><p>claude.ai 登录后的界面未能直接访问。上面的品牌色来自官方资料，页面结构和交互参考公开页面与帮助文档，中文排版和项目应用是本库的设计选择。</p>
+<a href="https://claude.com/product/overview">产品概览</a> · <a href="https://claude.com/pricing">定价与比较</a> · <a href="https://support.claude.com/en/articles/9519177-how-can-i-create-and-manage-projects">项目管理</a> · <a href="https://github.com/anthropics/skills/blob/main/skills/brand-guidelines/SKILL.md">品牌规范</a></footer>
+<script>
+const controls = document.querySelectorAll('nav button');
+for (const button of controls) {
+  button.addEventListener('click', () => {
+    for (const control of controls) {
+      const active = control === button;
+      control.setAttribute('aria-pressed', String(active));
+      document.getElementById(control.dataset.target).hidden = !active;
+    }
+  });
+}
+</script>
+</html>

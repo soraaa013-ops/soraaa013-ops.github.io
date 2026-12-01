@@ -11,7 +11,19 @@ function render(){
   const matches=records.filter(r=>(r.title+' '+r.version+' '+r.speed+'x').toLowerCase().includes(query));
   el('count').textContent=query?'找到 '+matches.length+' 条伴奏':'共 '+records.length+' 条伴奏';
   const list=el('list');list.replaceChildren();
-  if(!matches.length){list.append(node('p',query?'没有找到匹配的伴奏。':'曲库暂无伴奏。'));return;}
+  if (!matches.length) {
+    list.append(node('p', query ? '没有找到匹配的伴奏。' : '曲库暂无伴奏。'));
+    if (query) {
+      const clear = node('button', '清除搜索');
+      clear.onclick = () => {
+        el('search').value = '';
+        updateSearch();
+        el('search').focus();
+      };
+      list.append(clear);
+    }
+    return;
+  }
   for(const r of matches){
     const card=document.createElement('article');
     const meta=[r.version,r.speed+' 倍',r.duration?Math.round(r.duration)+' 秒':''].filter(Boolean).join(' · ');
@@ -29,7 +41,15 @@ function render(){
   }
 }
 el('search').value=new URLSearchParams(location.search).get('q')||'';
-el('search').oninput=render;
+function updateSearch() {
+  const url = new URL(location.href);
+  const value = el('search').value.trim();
+  if (value) url.searchParams.set('q', value);
+  else url.searchParams.delete('q');
+  history.replaceState(null, '', url);
+  render();
+}
+el('search').oninput = updateSearch;
 document.addEventListener('play',event=>{
   for(const audio of document.querySelectorAll('audio'))if(audio!==event.target)audio.pause();
 },true);
