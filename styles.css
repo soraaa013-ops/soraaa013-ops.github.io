@@ -49,8 +49,13 @@ h2 { font: 500 clamp(1.55rem, 2.6vw, 2.25rem)/1.28 var(--serif); letter-spacing:
 .project:hover h3, .project:focus-visible h3 { text-decoration: underline; text-underline-offset: .18em; }
 .project:hover .project-heading span { transform: translate(2px,-2px); }
 .project p { color: var(--muted); font-size: .93rem; margin-top: 7px; }
-.music-links { display: flex; flex-wrap: wrap; align-items: center; gap: 0 32px; }
-.music-links a { display: inline-flex; align-items: center; gap: .55em; min-height: 44px; text-underline-offset: .25em; }
+.app-directory details { border-top: 1px solid var(--line); }
+.app-directory details:last-child { border-bottom: 1px solid var(--line); }
+.app-directory summary { padding: 14px 4px; cursor: pointer; font-weight: 600; }
+.app-directory summary::marker { color: var(--muted); }
+.app-directory summary:hover { color: var(--sea); }
+.app-links { display: flex; flex-wrap: wrap; gap: 0 28px; padding: 0 0 10px 24px; }
+.app-links a { display: inline-flex; align-items: center; min-height: 44px; text-underline-offset: .25em; }
 .email { display: inline-flex; gap: 15px; font: 500 clamp(1.2rem, 3vw, 2rem) var(--serif); text-underline-offset: .16em; }
 footer { display: flex; gap: 16px; align-items: center; flex-wrap: wrap; padding-block: 28px; color: var(--muted); font-size: .8rem; }
 @media (min-width: 721px) {
