@@ -1,6 +1,6 @@
 # Sora · 个人主页
 
-首页汇总公开作品和研究项目。节拍器、黑夜君临工具和实验室主页链接到各自的 GitHub Pages，桌宠和研究项目链接到公开仓库。
+首页汇总公开作品和研究项目。节拍器和黑夜君临工具链接到各自的 GitHub Pages，桌宠和研究项目链接到公开仓库。
 
 `/sora/gallery/` 展示当前角色设定画，[sora-atelier](https://github.com/soraaa013-ops/sora-atelier) 保存编辑源。推送到 main 后，GitHub Actions 分别打包首页、互动立绘和画集。画集发布目录只包含索引中 `collection/` 作品及其预览。
 
